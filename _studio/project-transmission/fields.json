@@ -1,0 +1,146 @@
+[
+  {
+    "id": "contact",
+    "number": 1,
+    "title": "Sobre você",
+    "description": "Primeiro, vamos conhecer você.",
+    "fields": [
+      {
+        "id": "email",
+        "label": "Email",
+        "type": "email",
+        "required": true,
+        "placeholder": "Seu melhor e-mail",
+        "autocomplete": "email",
+        "validation": "Validar formato de e-mail no cliente e no servidor."
+      },
+      {
+        "id": "name",
+        "label": "Nome",
+        "type": "text",
+        "required": true,
+        "placeholder": "Seu nome",
+        "autocomplete": "name"
+      },
+      {
+        "id": "whatsapp",
+        "label": "Whatsapp",
+        "type": "tel",
+        "required": true,
+        "placeholder": "(00) 00000-0000",
+        "autocomplete": "tel",
+        "validation": "Validar número de telefone, permitir DDI e números internacionais.",
+        "formatting": "Aplicar máscara adequada sem impedir números internacionais."
+      },
+      {
+        "id": "instagram_or_website",
+        "label": "Instagram ou site",
+        "type": "text",
+        "required": false,
+        "placeholder": "@suaempresa ou endereço do site",
+        "validation": "Permitir nomes de usuário do Instagram e URLs."
+      }
+    ]
+  },
+  {
+    "id": "project",
+    "number": 2,
+    "title": "Seu projeto",
+    "description": "Agora queremos conhecer sua ideia.",
+    "fields": [
+      {
+        "id": "business_type",
+        "label": "Qual é o seu tipo de negócio?",
+        "type": "radio_cards",
+        "required": true,
+        "options": [
+          "Empresa",
+          "Infoprodutor",
+          "Negócio local",
+          "Criador de conteúdo",
+          "Outro"
+        ],
+        "other_option": {
+          "enabled": true,
+          "show_text_input_when_selected": true,
+          "placeholder": "Descreva seu tipo de negócio.",
+          "required_when_selected": true
+        }
+      },
+      {
+        "id": "video_objective",
+        "label": "Qual objetivo do vídeo?",
+        "type": "radio_cards",
+        "required": true,
+        "options": [
+          "Vender produto/serviço",
+          "Anúncios (tráfego pago)",
+          "Conteúdo para redes sociais",
+          "Fortalecer marca",
+          "Outro"
+        ],
+        "other_option": {
+          "enabled": true,
+          "show_text_input_when_selected": true,
+          "placeholder": "Descreva o objetivo do vídeo.",
+          "required_when_selected": true
+        }
+      },
+      {
+        "id": "recorded_material",
+        "label": "Você já tem material gravado?",
+        "type": "radio_cards",
+        "required": true,
+        "options": [
+          "Sim, já tenho tudo",
+          "Tenho parcialmente",
+          "Não tenho nada"
+        ]
+      },
+      {
+        "id": "video_idea",
+        "label": "Descreva o que você quer (IDEIA DO VÍDEO)",
+        "type": "textarea",
+        "required": true,
+        "placeholder": "Conte sua ideia, referências, expectativas ou detalhes importantes sobre o vídeo...",
+        "minimum_height": "160px",
+        "auto_expand": true
+      }
+    ]
+  },
+  {
+    "id": "budget_and_deadline",
+    "number": 3,
+    "title": "Investimento e prazo",
+    "description": "Estamos quase dando o play.",
+    "fields": [
+      {
+        "id": "estimated_budget",
+        "label": "Qual seu investimento previsto?",
+        "type": "radio_cards",
+        "required": false,
+        "options": [
+          "Até R$300",
+          "R$300 - R$800",
+          "R$800 - R$2.000",
+          "Acima de R$2.000"
+        ],
+        "allow_clear_selection": true,
+        "clear_selection_label": "Limpar seleção",
+        "important": "O usuário poderá finalizar o formulário sem selecionar uma opção de investimento."
+      },
+      {
+        "id": "deadline",
+        "label": "Pra quando você precisa?",
+        "type": "radio_cards",
+        "required": true,
+        "options": [
+          "Urgente (até 3 dias)",
+          "Essa semana",
+          "Sem pressa"
+        ],
+        "important": "A escolha de prazo representa a necessidade do cliente, não uma promessa automática de entrega pela Take Cut."
+      }
+    ]
+  }
+]

@@ -37,6 +37,8 @@ jobs:
         run: node _studio/plans-check.cjs
       - name: Validate desktop thumbnail sources and original asset integrity
         run: node _studio/desktop-thumbnails-check.cjs
+      - name: Validate request form and private panel guardrails
+        run: node _studio/project-transmission/check.mjs
       - name: Verify generated pages match their sources
         run: |
           node _studio/build.cjs

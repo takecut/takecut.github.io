@@ -1,0 +1,7 @@
+# Server-only configuration, automatically injected by Supabase Edge Functions.
+# Never copy privileged values into assets, HTML, commits or browser code.
+SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=SERVER_ONLY_DO_NOT_PUBLISH
+
+# Browser uses only the public project URL and publishable key.
+# No SMTP provider or paid notification service is configured.
