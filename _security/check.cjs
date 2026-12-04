@@ -29,7 +29,7 @@ function policy(file, nodes) {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data:" + google + (home ? ' https://www.google-analytics.com https://google.com https://www.google.com.br' : ''),
-    "connect-src 'self'" + google + (home ? ' https://www.google-analytics.com https://ad.doubleclick.net https://google.com https://www.google.com.br' : ''),
+    "connect-src 'self'" + (file.startsWith('admin/')||file==='solicitar-video/index.html'?' https://onezlzixbvotmfiybben.supabase.co':'') + google + (home ? ' https://www.google-analytics.com https://ad.doubleclick.net https://google.com https://www.google.com.br' : ''),
     "media-src 'self'",
     "frame-src " + (home ? 'https://www.youtube-nocookie.com https://www.youtube.com https://www.googletagmanager.com' : "'none'"),
     "worker-src 'none'", "manifest-src 'self'", 'upgrade-insecure-requests'
@@ -71,7 +71,8 @@ async function main() {
     assert.equal(referrers.length, 1, file + ': exactly one referrer policy required');
     assert.equal(attr(referrers[0], 'content'), 'strict-origin-when-cross-origin', file + ': referrer policy');
     for (const node of nodes) {
-      assert.ok(!['base', 'object', 'embed', 'form'].includes(node.tagName), file + ': unexpected active content');
+      assert.ok(!['base', 'object', 'embed'].includes(node.tagName), file + ': unexpected active content');
+      if(node.tagName==='form') assert.ok((file==='solicitar-video/index.html'||file.startsWith('admin/'))&&!attr(node,'action'),file+': unreviewed form');
       for (const item of node.attrs || []) {
         assert.ok(!item.name.startsWith('on'), file + ': inline event handler forbidden: ' + item.name);
         if (['href', 'src', 'action'].includes(item.name)) {

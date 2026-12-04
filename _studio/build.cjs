@@ -28,7 +28,7 @@ function page(file,body,{title,description,jsonld=[],active='',bodyClass='',imag
   description=require('../assets/mobile-copy.js').desktop(description);
   const route=file==='index.html'?'/':file.endsWith('/index.html')?'/'+file.slice(0,-10):'/'+file;
   const canonical=old?.canonical||'https://www.takecut.com.br'+route;
-  routes.push(canonical);pageFiles.push(file);
+  if(!file.startsWith('admin/'))routes.push(canonical);pageFiles.push(file);
   if(!jsonld.length&&old)jsonld=old.jsonld;
   jsonld=require('./search.cjs').enrich(jsonld,{canonical,title,description,route,home,breadcrumbParent});
   const analytics=home?`<script src="/assets/analytics.js?v=${version}"></script><script async src="https://www.googletagmanager.com/gtag/js?id=AW-17039172373"></script>`:'';
@@ -42,7 +42,7 @@ function page(file,body,{title,description,jsonld=[],active='',bodyClass='',imag
 <link rel="stylesheet" href="/assets/studio.css?v=${version}">${home?`<link rel="preload" as="image" href="${site.hero.desktopPoster}" media="(min-width: 701px)"><link rel="preload" as="image" href="${site.hero.mobilePoster}" media="(max-width: 700px)">`:''}
 ${stylesheet?`<link rel="stylesheet" href="${e(stylesheet)}">`:''}${jsonld.map(data=>`<script type="application/ld+json">${JSON.stringify(data).replaceAll('<','\\u003c')}</script>`).join('\n')}${analytics}</head>
 <body class="${bodyClass}">${C.atmosphere()}${C.header(active)}<main id="main">${body}</main>${C.footer()}${C.viewer()}<script src="/assets/mobile-copy.js?v=${version}" defer></script><script src="/assets/studio.js?v=${version}" defer></script><script src="/cookie-consent.js?v=${version}" defer></script></body></html>\n`;
-  fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),html);
+  fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),require('./project-transmission/pages.cjs').integrate(html,file));
 }
 
 const processItems=[
@@ -92,7 +92,7 @@ const niches=require('./niches.cjs');
 niches.build(page,projects);
 for(const [file,data] of Object.entries(legacy.pages)){
   if(['index.html','portfolio/index.html','produtos/index.html','nichos/index.html',...niches.entries.map(n=>n.slug+'/index.html')].includes(file))continue;
-  if(file==='termos.html'){page(file,`<section class="legal-page shell">${data.content}</section>`);continue;}
+  if(file==='termos.html'){page(file,`<section class="legal-page shell">${data.content}${require('./project-transmission/pages.cjs').privacy}</section>`);continue;}
   const pick=file.includes('pousadas')?'hospedagem-tematica':file.includes('ia/')?'possibilidades-com-ia':file.includes('reels')?'reels-esmalteria':file.includes('trafego')?'criativo-trafego-pago-3d':'anuncio-produto';
   page(file,`<div class="niche-page shell">${data.content}<section class="niche-project section-space">${heading('Na prática',pick==='possibilidades-com-ia'?'Uma ideia.<br>Várias possibilidades.':'Veja a linguagem<br>em movimento.')}<div class="niche-feature">${card(byId(pick))}</div><a href="/portfolio/" class="text-link">Explorar outros trabalhos ${arrow}</a></section></div>`,{active:'services'});
 }
@@ -102,10 +102,13 @@ for(const p of projects){
   const body=`<section class="project-intro shell"><a class="back-link mono" href="/portfolio/">${C.chevronLeft} TODOS OS TRABALHOS</a><p class="eyebrow">${e(p.category.join(' / '))}</p><h1>${e(p.title)}</h1><p>${e(p.shortTitle)}</p></section><section class="project-film shell ${p.orientation}"><video controls playsinline preload="none" poster="${e(p.thumbnail)}" width="${p.width}" height="${p.height}" aria-label="${e(p.title)}"><source src="${e(p.fullVideo)}" type="video/mp4">Seu navegador não suporta vídeo. <a href="${e(p.fullVideo)}">Abrir o arquivo</a></video></section><section class="project-context shell section-space"><div><p class="eyebrow">Contexto</p><h2>Uma intenção<br>em cada frame.</h2><p>${e(p.description)}</p></div><div><p class="eyebrow">Processo / Técnicas</p><div class="techniques">${p.techniques.map(t=>`<span>${e(t)}</span>`).join('')}</div><p class="fine-print">Formato ${p.orientation==='horizontal'?'horizontal':p.orientation==='square'?'quadrado':'vertical'}. ${p.client?'Cliente: '+e(p.client):''}${p.year?' / '+p.year:''}</p>${external(whatsapp('Olá, vi o projeto '+p.title+' no portfólio da Take Cut e quero criar algo nessa direção.'),'Quero algo nessa direção','button button-accent')}</div></section><section class="shell section-space">${heading('Continue assistindo','Outros cortes.')}<div class="related-grid">${related.map(q=>card(q,{compact:true})).join('')}</div></section>${cta()}`;
   page('portfolio/'+p.slug+'/index.html',body,{active:'work',title:p.title+' | Portfólio Take Cut',description:p.description,image:p.thumbnail,jsonld:[schema('CreativeWork',{name:p.title,description:p.description,url:'https://www.takecut.com.br/portfolio/'+p.slug+'/',thumbnailUrl:'https://www.takecut.com.br'+p.thumbnail,creator:{'@type':'Organization',name:'Take Cut'},inLanguage:'pt-BR'})]});
 }
+const transmission=require('./project-transmission/pages.cjs');
+page('solicitar-video/index.html',transmission.form(),{title:'Solicite seu Vídeo | Take Cut Produtora Audiovisual',description:'Solicite um projeto de produção audiovisual, edição de vídeo ou inteligência artificial com a Take Cut. Conte sua ideia e receba atendimento personalizado.'});
+for(const route of ['admin/login/index.html','admin/solicitacoes/index.html'])page(route,transmission.admin(),{title:'Control Room | Take Cut',description:'Área privada de gerenciamento de solicitações.'});
 fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+routes.map(url=>'  <url><loc>'+e(url)+'</loc></url>').join('\n')+'\n</urlset>\n');
 // Add mobile-only editorial variants before the security hashes are refreshed.
 execFileSync(process.execPath,[path.join(root,'_studio/clean-labels.cjs'),...pageFiles],{cwd:root,stdio:'inherit'});
-execFileSync(process.execPath,[path.join(root,'_studio/mobile-html.cjs'),...pageFiles],{cwd:root,stdio:'inherit'});
+execFileSync(process.execPath,[path.join(root,'_studio/mobile-html.cjs'),...pageFiles.filter(file=>!file.startsWith('admin/')&&file!=='solicitar-video/index.html')],{cwd:root,stdio:'inherit'});
 execFileSync(process.execPath,[path.join(root,'_studio/desktop-thumbnails.cjs'),...pageFiles],{cwd:root,stdio:'inherit'});
 // Include generated, not-yet-staged pages when refreshing CSP, without weakening validation.
 execFileSync(process.execPath,[path.join(root,'_security/check.cjs'),'--write'],{cwd:root,stdio:'inherit'});
