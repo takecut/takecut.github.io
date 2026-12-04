@@ -53,7 +53,11 @@
    busy=true;next.disabled=back.disabled=true;next.textContent='Transmitindo seu projeto...';message.textContent='';
    try{
     if(!challenge)await loadChallenge();if(!challenge)throw Error('Não conseguimos transmitir sua solicitação. Tente novamente.');
-    const body=Object.fromEntries(new FormData(form));Object.assign(body,source,{submission_token:token,challenge});
+    const body=Object.fromEntries(new FormData(form));
+    // Neutral textarea avoids contact autofill populating the anti-spam trap.
+    // Keep the API's existing honeypot contract and all server protections.
+    body.company_fax=body.request_check||'';delete body.request_check;
+    Object.assign(body,source,{submission_token:token,challenge});
     const result=await api('submit',{method:'POST',body});if(result.saved!==true)throw Error('Não foi possível confirmar o envio.');
     track('project_form_step_completed',{...source,step_number:3});track('project_form_submitted',source);form.reset();challenge=null;
     const card=$('#requestCard');card.replaceChildren();const success=text('div','','request-success');success.setAttribute('role','status');

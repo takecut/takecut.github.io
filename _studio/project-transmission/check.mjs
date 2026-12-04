@@ -22,6 +22,10 @@ for(const field of fields){
 }
 assert.equal(all.filter(n=>n.tagName==='h1').length,1);
 assert.equal(all.filter(n=>n.tagName==='form').length,1);
+const trap=all.find(n=>attr(n,'name')==='request_check');
+assert.equal(trap?.tagName,'textarea');assert.equal(attr(trap,'autocomplete'),'off');
+assert.equal(attr(trap,'tabindex'),'-1');
+assert.ok(!all.some(n=>attr(n,'name')==='company_fax'),'No contact-like autofill target');
 assert.ok(!read('solicitar-video/index.html').includes('transmission-admin.js'));
 for(const route of ['admin/login/index.html','admin/solicitacoes/index.html']){
  const html=read(route);assert.match(html,/content="noindex,nofollow"/);
@@ -34,6 +38,8 @@ for(const place of ['header','hero','after_portfolio','after_cases','services','
 assert.ok(read('planos/index.html').includes('data-request-cta="plans_custom"'));
 assert.ok(read('portfolio/index.html').includes('data-request-cta="portfolio"'));
 const pub=read('assets/transmission.js'),admin=read('assets/transmission-admin.js');
+assert.match(pub,/body\.company_fax=body\.request_check\|\|'';delete body\.request_check/);
+assert.match(read('_studio/project-transmission/api.ts'),/if\(input\.company_fax\)/,'Server honeypot remains enforced');
 assert.ok(!pub.includes('loginForm'));assert.doesNotMatch(admin,/\blocalStorage\s*(?:\.\s*(?:getItem|setItem)|\[)/);
 assert.match(admin,/addEventListener\('pagehide',lock\)/);
 assert.ok(pub.indexOf('result.saved!==true')<pub.indexOf("track('project_form_submitted'"));
