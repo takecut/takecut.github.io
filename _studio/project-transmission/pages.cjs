@@ -14,30 +14,20 @@ exports.privacy=`<section id="solicitacoes"><h2>Privacidade das solicitações d
 exports.integrate=(html,file)=>{
  const isPrivate=file.startsWith('admin/'),isForm=file==='solicitar-video/index.html';
  if(isPrivate||isForm)html=html.replace(/<script src="\/assets\/mobile-copy\.js[^>]*><\/script>/g,'');
- html=html.replace('</head>','<link rel="stylesheet" href="/assets/transmission.css?v=20261204"></head>');
+ html=html.replace('</head>','<link rel="stylesheet" href="/assets/transmission.css?v=20261208"></head>');
  html=html.replace('</body>',`<script src="/assets/${isPrivate?'transmission-admin':'transmission'}.js?v=20261204" defer></script></body>`);
  if(isPrivate)html=html.replace('content="index,follow,max-image-preview:large,max-video-preview:-1"','content="noindex,nofollow"');
- if(!isForm&&!isPrivate){
-  html=html.replace(/(<a\b[^>]*href="https:\/\/wa\.me\/[^>]*>)Começar um projeto(<\/a>)/g,'$1Conversar pelo WhatsApp$2');
-  html=html.replace(/(<nav class="desktop-nav"[^>]*>)([\s\S]*?)(<\/nav>)/,(_,a,b,c)=>a+b+button('Começar um projeto','header')+c);
-  html=html.replace('<div class="menu-bottom">','<div class="menu-bottom">'+button('Começar um projeto','mobile_menu'));
-  html=html.replace('<div class="hero-actions">','<div class="hero-actions">'+button('Começar um projeto','hero'));
-  html=html.replace('<div class="footer-bottom">',button('Começar um projeto','footer')+'<div class="footer-bottom">');
-  html=html.replace('<div class="contact-meta">',button('Começar um projeto','final')+'<div class="contact-meta">');
-  html=html.replace('href="https://forms.gle/TBiUyHQRnzV3hy9t5" target="_blank" rel="noopener"','href="/solicitar-video/" data-request-cta="briefing"');
-  html=html.replace(/<section id="how-it-works"/,`<div class="shell request-section-cta">${button('Começar um projeto','after_portfolio')}</div><section id="how-it-works"`);
-  html=html.replace(/(<section\b[^>]*id="(?:cases|services)"[^>]*>)([\s\S]*?)(<\/section>)/g,(_,start,content,end)=>start+content+`<div class="request-section-cta">${start.includes('id="cases"')?button('Quero um vídeo assim','after_cases'):button('Solicitar um projeto','services')}</div>`+end);
-  if(file==='planos/index.html')html=html.replace('</main>',`<section class="shell request-section-cta"><h2>Um projeto do seu jeito.</h2>${button('Solicitar um projeto personalizado','plans_custom')}</section></main>`);
-  if(file==='portfolio/index.html')html=html.replace('</main>',`<div class="shell request-section-cta">${button('Começar um projeto','portfolio')}</div></main>`);
-  html=html.replace('</body>',`<div class="request-floating" hidden>${button('Começar um projeto','floating')}</div></body>`);
- }
- // Keep the homepage focused on the hero request and the final WhatsApp contact.
+ // Navigation is the only request CTA on secondary pages.
+ const navLink='<a href="/solicitar-video/" data-request-cta="header">Começar um projeto</a>';
+ html=html.replace(/(<nav class="desktop-nav"[^>]*>)([\s\S]*?)(<\/nav>)/,(_,a,b,c)=>a+b+navLink+c);
+ html=html.replace(/(<div class="menu-bottom">)([\s\S]*?)(<\/div>)/,(_,a,b,c)=>a+button('Começar um projeto','mobile_menu')+b.replace(/<a\b[^>]*href="https:\/\/wa\.me\/[^>]*>[\s\S]*?<\/a>/g,'')+c);
  if(file==='index.html'){
-  html=html.replace(/<div class="(?:shell )?request-section-cta">[\s\S]*?<\/div>/g,'');
-  html=html.replace(/<div class="request-floating" hidden>[\s\S]*?<\/div>/g,'');
-  html=html.replace(/<a\b[^>]*data-request-cta="(?:header|mobile_menu|footer|final)"[^>]*>[\s\S]*?<\/a>/g,'');
+  html=html.replace('<div class="hero-actions">','<div class="hero-actions">'+button('Começar um projeto','hero'));
   html=html.replace(/(<div class="hero-actions">)([\s\S]*?)(<\/div>)/,(_,a,b,c)=>a+b.replace(/<a\b[^>]*href="https:\/\/wa\.me\/[^>]*>[\s\S]*?<\/a>/g,'')+c);
-  html=html.replace(/(<div class="menu-bottom">)([\s\S]*?)(<\/div>)/,(_,a,b,c)=>a+b.replace(/<a\b[^>]*href="https:\/\/wa\.me\/[^>]*>[\s\S]*?<\/a>/g,'')+c);
+  html=html.replace(/<div class="contact-meta">[\s\S]*?<\/div>/,'');
+  html=html.replace(/(<section\b[^>]*id="contact"[^>]*>)([\s\S]*?)(<\/section>)/,(_,a,b,c)=>a+b.replace(/(<a\b[^>]*href="https:\/\/wa\.me\/[^>]*>)[\s\S]*?<\/a>/,(_,start)=>start.replace('class="','class="contact-desktop-only ')+'Conversar pelo WhatsApp</a>'+button('Começar um projeto','final_mobile').replace('class="','class="contact-mobile-only '))+c);
+ }else{
+  html=html.replace(/<a\b[^>]*>Começar um projeto<\/a>/g,(a)=>a.includes('data-request-cta="header"')||a.includes('data-request-cta="mobile_menu"')?a:'');
  }
  return html;
 };
