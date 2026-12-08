@@ -14,7 +14,7 @@ exports.privacy=`<section id="solicitacoes"><h2>Privacidade das solicitações d
 exports.integrate=(html,file)=>{
  const isPrivate=file.startsWith('admin/'),isForm=file==='solicitar-video/index.html';
  if(isPrivate||isForm)html=html.replace(/<script src="\/assets\/mobile-copy\.js[^>]*><\/script>/g,'');
- html=html.replace('</head>','<link rel="stylesheet" href="/assets/transmission.css?v=20261208"></head>');
+ html=html.replace('</head>','<link rel="stylesheet" href="/assets/transmission.css?v=20261208"><link rel="stylesheet" href="/assets/footer.css?v=20261208"></head>');
  html=html.replace('</body>',`<script src="/assets/${isPrivate?'transmission-admin':'transmission'}.js?v=20261204" defer></script></body>`);
  if(isPrivate)html=html.replace('content="index,follow,max-image-preview:large,max-video-preview:-1"','content="noindex,nofollow"');
  // Navigation is the only request CTA on secondary pages.
