@@ -34,7 +34,10 @@ for(const route of ['admin/login/index.html','admin/solicitacoes/index.html']){
 }
 assert.match(read('sitemap.xml'),/\/solicitar-video\//);assert.ok(!read('sitemap.xml').includes('/admin/'));
 const home=read('index.html');
-for(const place of ['header','hero','after_portfolio','after_cases','services','final','footer','mobile_menu','floating'])assert.ok(home.includes('data-request-cta="'+place+'"'),place);
+assert.ok(home.includes('data-request-cta="hero"'));
+for(const place of ['header','after_portfolio','after_cases','services','final','footer','mobile_menu','floating'])assert.ok(!home.includes('data-request-cta="'+place+'"'),place+' removed from home');
+assert.ok(!home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)[0].includes('wa.me'));
+assert.ok(!home.match(/<div class="menu-bottom">[\s\S]*?<\/div>/)[0].includes('wa.me'));
 assert.ok(read('planos/index.html').includes('data-request-cta="plans_custom"'));
 assert.ok(read('portfolio/index.html').includes('data-request-cta="portfolio"'));
 const pub=read('assets/transmission.js'),admin=read('assets/transmission-admin.js');

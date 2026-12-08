@@ -31,5 +31,13 @@ exports.integrate=(html,file)=>{
   if(file==='portfolio/index.html')html=html.replace('</main>',`<div class="shell request-section-cta">${button('Começar um projeto','portfolio')}</div></main>`);
   html=html.replace('</body>',`<div class="request-floating" hidden>${button('Começar um projeto','floating')}</div></body>`);
  }
+ // Keep the homepage focused on the hero request and the final WhatsApp contact.
+ if(file==='index.html'){
+  html=html.replace(/<div class="(?:shell )?request-section-cta">[\s\S]*?<\/div>/g,'');
+  html=html.replace(/<div class="request-floating" hidden>[\s\S]*?<\/div>/g,'');
+  html=html.replace(/<a\b[^>]*data-request-cta="(?:header|mobile_menu|footer|final)"[^>]*>[\s\S]*?<\/a>/g,'');
+  html=html.replace(/(<div class="hero-actions">)([\s\S]*?)(<\/div>)/,(_,a,b,c)=>a+b.replace(/<a\b[^>]*href="https:\/\/wa\.me\/[^>]*>[\s\S]*?<\/a>/g,'')+c);
+  html=html.replace(/(<div class="menu-bottom">)([\s\S]*?)(<\/div>)/,(_,a,b,c)=>a+b.replace(/<a\b[^>]*href="https:\/\/wa\.me\/[^>]*>[\s\S]*?<\/a>/g,'')+c);
+ }
  return html;
 };
