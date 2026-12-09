@@ -80,7 +80,7 @@ button,a,input,summary { touch-action: manipulation; }
 .hero-content { padding-top: 160px; padding-bottom: clamp(60px,9vh,100px); }
 .hero-kicker { color: #d3d8d6; display: flex; align-items: center; gap: 12px; margin-bottom: 35px; font-size: 10px; }
 .hero h1 { font-size: clamp(82px,11.8vw,194px); letter-spacing: -.075em; line-height: 1.04; font-weight: 600; }
-.hero h1 span { color: var(--color-accent); }
+.hero h1 .hero-play { color: var(--color-accent); }
 .hero-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; margin-top: 44px; }
 .hero-bottom p { font-size: clamp(15px,1.35vw,20px); line-height: 1.6; color: #d4d7d6; }
 .hero-actions { display: flex; align-items: center; gap: 25px; }
