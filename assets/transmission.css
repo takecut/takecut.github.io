@@ -4,14 +4,15 @@
 @media(max-width:700px){
  .home-page .hero{height:100svh;max-height:none;min-height:660px}
  .home-page .hero-film picture,.home-page .hero-film video{transform:scale(1.2);transform-origin:center top}
- .home-page .hero-film::after{background:linear-gradient(0deg,#0b0b0c88 0%,#0b0b0c24 48%,#0b0b0c3d 100%)}
+ .home-page .hero-film::after{background:linear-gradient(0deg,#0b0b0c 0%,#0b0b0c99 7%,transparent 20%),linear-gradient(90deg,#080d0c55,transparent 85%)}
  .home-page .hero-content{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding-top:0;padding-bottom:30px}
- .home-page .hero h1{position:absolute;top:23%;left:var(--gutter);right:var(--gutter);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;row-gap:clamp(68px,8svh,110px);margin:0;font-size:clamp(52px,15vw,68px);line-height:1.1!important;letter-spacing:-.07em}
- .home-page .hero h1 br{display:none}
+ .home-page .hero h1{position:absolute;top:46%;left:var(--gutter);right:var(--gutter);display:block;margin:0;font-size:clamp(58px,15.4vw,76px);line-height:1.1!important;letter-spacing:-.075em}
+ .home-page .hero h1 br{display:initial}
  .home-page .hero h1 .hero-word{color:#f5f5f5;font:inherit;white-space:nowrap}
- .home-page .hero h1 .hero-word:nth-of-type(even){justify-self:end}
+ .home-page .hero h1 .hero-play{color:var(--color-accent);font-size:1.12em}
  .home-page .hero-bottom{margin-top:0;width:100%}
- .home-page .hero-actions{max-width:none}
+ .home-page .hero-actions{max-width:none;transform:translateY(62px)}
+ .home-page .hero-motion{position:absolute;right:var(--gutter);bottom:10px}
 }
 .contact-mobile-only{display:none!important}
 @media(min-width:901px){.desktop-nav{gap:22px;padding:4px 20px;border:1px solid #ffffff1a;border-radius:999px;background:#0b1212b8;backdrop-filter:blur(12px)}.desktop-nav a{position:relative;font-size:13px;white-space:nowrap;transition:color .2s}.desktop-nav a:after{content:'';position:absolute;bottom:7px;left:0;right:0;height:1px;background:#00ffb2;transform:scaleX(0);transition:transform .2s}.desktop-nav a:hover:after,.desktop-nav a[aria-current]:after{transform:scaleX(1)}.desktop-nav a:focus-visible{outline:2px solid #00ffb2;outline-offset:4px}}
