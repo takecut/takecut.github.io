@@ -35,14 +35,15 @@ for(const route of ['admin/login/index.html','admin/solicitacoes/index.html']){
 assert.match(read('sitemap.xml'),/\/solicitar-video\//);assert.ok(!read('sitemap.xml').includes('/admin/'));
 const home=read('index.html');
 assert.ok(home.includes('data-request-cta="hero"'));
-for(const place of ['header','mobile_menu','final_mobile'])assert.ok(home.includes('data-request-cta="'+place+'"'));
-for(const place of ['after_portfolio','after_cases','services','final','footer','floating'])assert.ok(!home.includes('data-request-cta="'+place+'"'),place+' removed from home');
+for(const place of ['header','mobile_menu','final'])assert.ok(home.includes('data-request-cta="'+place+'"'));
+for(const place of ['after_portfolio','after_cases','services','footer','floating'])assert.ok(!home.includes('data-request-cta="'+place+'"'),place+' removed from home');
 assert.ok(!home.includes('class="contact-meta"'));
+assert.match(home,/<section class="final-cta shell" id="contact">[\s\S]*?href="\/solicitar-video\/"[^>]*>Começar um projeto<\/a><\/section>/);
 assert.ok(!home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)[0].includes('wa.me'));
 assert.ok(!home.match(/<div class="menu-bottom">[\s\S]*?<\/div>/)[0].includes('wa.me'));
 for(const route of ['planos/index.html','portfolio/index.html']){
  const ctas=[...read(route).matchAll(/data-request-cta="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(ctas,['header','mobile_menu']);
+ assert.deepEqual(ctas,route.startsWith('portfolio/')?['header','mobile_menu','final']:['header','mobile_menu']);
 }
 const pub=read('assets/transmission.js'),admin=read('assets/transmission-admin.js');
 assert.match(pub,/body\.company_fax=body\.request_check\|\|'';delete body\.request_check/);
