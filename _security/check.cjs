@@ -21,7 +21,7 @@ function policy(file, nodes) {
     .map(node => "'sha256-" + crypto.createHash('sha256').update(scriptText(node)).digest('base64') + "'");
   const home = !file.startsWith('admin/');
   const google = home ? ' https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com' : '';
-  const googleScripts = home ? ' https://www.googletagmanager.com/gtag/js https://www.googleadservices.com/pagead/ https://www.google.com/pagead/ https://googleads.g.doubleclick.net/pagead/ https://pagead2.googlesyndication.com/pagead/' : '';
+  const googleScripts = home ? ' https://www.googletagmanager.com/gtag/js https://www.googletagmanager.com/debug/bootstrap https://www.googleadservices.com/pagead/ https://www.google.com/pagead/ https://googleads.g.doubleclick.net/pagead/ https://pagead2.googlesyndication.com/pagead/' : '';
   return [
     "default-src 'self'", "base-uri 'none'", "object-src 'none'", "form-action 'none'",
     "script-src 'self'" + (hashes.length ? ' ' + [...new Set(hashes)].join(' ') : '') + googleScripts,
