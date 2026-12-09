@@ -59,6 +59,7 @@
     body.company_fax=body.request_check||'';delete body.request_check;
     Object.assign(body,source,{submission_token:token,challenge});
     const result=await api('submit',{method:'POST',body});if(result.saved!==true)throw Error('Não foi possível confirmar o envio.');
+    try {window.takecutLeadConversion?.(result,token);} catch (_) {}
     track('project_form_step_completed',{...source,step_number:3});track('project_form_submitted',source);form.reset();challenge=null;
     const card=$('#requestCard');card.replaceChildren();const success=text('div','','request-success');success.setAttribute('role','status');
     const animation=text('div','','abduction');animation.setAttribute('aria-hidden','true');animation.append(text('div','','ufo'),text('div','','signal'));success.append(animation,text('p','TRANSMISSÃO CONCLUÍDA','request-kicker'),text('h2','Sinal recebido.'),text('p','Sua ideia acaba de entrar no universo Take Cut. Em breve, nossa equipe entrará em contato.'));
