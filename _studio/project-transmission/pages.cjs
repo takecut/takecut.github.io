@@ -24,10 +24,8 @@ exports.integrate=(html,file)=>{
  if(file==='index.html'){
   html=html.replace('<div class="hero-actions">','<div class="hero-actions">'+button('Começar um projeto','hero'));
   html=html.replace(/(<div class="hero-actions">)([\s\S]*?)(<\/div>)/,(_,a,b,c)=>a+b.replace(/<a\b[^>]*href="https:\/\/wa\.me\/[^>]*>[\s\S]*?<\/a>/g,'')+c);
-  html=html.replace(/<div class="contact-meta">[\s\S]*?<\/div>/,'');
-  html=html.replace(/(<section\b[^>]*id="contact"[^>]*>)([\s\S]*?)(<\/section>)/,(_,a,b,c)=>a+b.replace(/(<a\b[^>]*href="https:\/\/wa\.me\/[^>]*>)[\s\S]*?<\/a>/,(_,start)=>start.replace('class="','class="contact-desktop-only ')+'Conversar pelo WhatsApp</a>'+button('Começar um projeto','final_mobile').replace('class="','class="contact-mobile-only '))+c);
  }else{
-  html=html.replace(/<a\b[^>]*>Começar um projeto<\/a>/g,(a)=>a.includes('data-request-cta="header"')||a.includes('data-request-cta="mobile_menu"')?a:'');
+  html=html.replace(/<a\b[^>]*>Começar um projeto<\/a>/g,(a)=>a.includes('data-request-cta="header"')||a.includes('data-request-cta="mobile_menu"')||a.includes('data-request-cta="final"')?a:'');
  }
  return html;
 };
