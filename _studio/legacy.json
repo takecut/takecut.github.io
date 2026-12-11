@@ -366,13 +366,15 @@
           "alt": "Logo da Vila Mágica Pousada, cliente da Take Cut"
         },
         {
-          "url": "https://www.instagram.com/fortis.barbearia/",
+          "url": "https://www.instagram.com/fortisbarbearia/",
           "image": "/cliente4.png",
+          "asset": "fortis-20261211.jpg",
           "alt": "Logo da Fortis Barbearia, cliente da Take Cut"
         },
         {
-          "url": "https://www.instagram.com/talentup_consultoria/",
+          "url": "https://www.instagram.com/talentuprs/",
           "image": "/cliente5.png",
+          "asset": "talentup-20261211.jpg",
           "alt": "Logo da TalentUp Consultoria, cliente da Take Cut"
         }
       ]

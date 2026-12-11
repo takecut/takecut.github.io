@@ -57,7 +57,7 @@
             "Até 15 minutos de material bruto organizado por vídeo",
             "Cortes, ritmo e legendas",
             "Ajustes básicos de imagem e áudio",
-            "Até 2 rodadas de ajustes por vídeo",
+            "Até 1 rodada de ajuste por vídeo",
             "Entrega Full HD, 9:16, MP4"
           ],
           "cta": "Escolher plano"
@@ -77,7 +77,7 @@
             "Até 15 minutos de material bruto organizado por vídeo",
             "Cortes, ritmo e legendas",
             "Ajustes básicos de imagem e áudio",
-            "Até 2 rodadas de ajustes por vídeo",
+            "Até 1 rodada de ajuste por vídeo",
             "Entrega Full HD, 9:16, MP4"
           ],
           "cta": "Escolher plano"
@@ -97,7 +97,7 @@
             "Até 15 minutos de material bruto organizado por vídeo",
             "Cortes, ritmo e legendas",
             "Ajustes básicos de imagem e áudio",
-            "Até 2 rodadas de ajustes por vídeo",
+            "Até 1 rodada de ajuste por vídeo",
             "Entrega Full HD, 9:16, MP4"
           ],
           "cta": "Escolher plano"
@@ -242,8 +242,8 @@
     {
       "id": "revisions",
       "title": "Revisões",
-      "summary": "Até duas rodadas nos planos de edição. Revisão adicional simples: R$ 50,00.",
-      "content": "Os planos de edição incluem até duas rodadas de ajustes por vídeo. Revisão adicional simples: R$ 50,00, mediante aprovação prévia. Alterações que modifiquem o escopo serão orçadas separadamente. Erros da Take Cut serão corrigidos sem cobrança adicional."
+      "summary": "Até uma rodada de ajuste nos planos de edição. Revisão adicional simples: R$ 50,00.",
+      "content": "Os planos de edição incluem até uma rodada de ajuste por vídeo. Revisão adicional simples: R$ 50,00, mediante aprovação prévia. Alterações que modifiquem o escopo serão orçadas separadamente. Erros da Take Cut serão corrigidos sem cobrança adicional."
     },
     {
       "id": "cancellation",
