@@ -136,10 +136,82 @@
   }
   if (menu) {
     const toggle = $('.menu-toggle');
-    toggle.addEventListener('click', () => { menu.showModal(); toggle.setAttribute('aria-expanded', 'true'); document.body.classList.add('dialog-open'); updateMotion(); });
-    $('[data-close-menu]').addEventListener('click', () => menu.close());
-    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.close()));
-    menu.addEventListener('close', () => { toggle.setAttribute('aria-expanded', 'false'); document.body.classList.remove('dialog-open'); updateMotion(); });
+    const close = menu.querySelector('[data-close-menu]');
+    const compact = matchMedia('(max-width:900px)');
+    let timer;
+    function prepare() {
+      const sky = document.createElement('div');
+      sky.className = 'stars-bg eclipse-sky';
+      sky.setAttribute('aria-hidden', 'true');
+      const field = stars?.querySelector('.near-stars');
+      if (field) sky.append(field.cloneNode(true));
+      const panel = document.createElement('div');
+      panel.className = 'eclipse-panel';
+      panel.append(menu.querySelector('nav'), menu.querySelector('.menu-bottom'));
+      menu.prepend(sky);
+      menu.append(panel);
+      menu.querySelectorAll('nav a').forEach((link, i) => {
+        const number = document.createElement('span');
+        number.setAttribute('aria-hidden', 'true');
+        number.textContent = String(i + 1).padStart(2, '0');
+        const row = document.createElement('span');
+        row.className = 'eclipse-row';
+        row.append(number, ...link.childNodes);
+        row.querySelector('path').setAttribute('d', 'M5 19 19 5M5 5h14v14');
+        link.append(row);
+        link.style.setProperty('--delay', (320 + i * 35) + 'ms');
+      });
+    }
+    function measure() {
+      const box = toggle.getBoundingClientRect();
+      const x = box.left + box.width / 2, y = box.top + box.height / 2;
+      const radius = Math.hypot(Math.max(x, menu.clientWidth - x), Math.max(y, menu.clientHeight - y));
+      menu.style.setProperty('--x', x + 'px');
+      menu.style.setProperty('--y', y + 'px');
+      menu.style.setProperty('--radius', Math.ceil(radius + 5) + 'px');
+    }
+    function finish() {
+      clearTimeout(timer);
+      window.removeEventListener('resize', resize);
+      menu.classList.remove('revealed');
+      menu.close();
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('dialog-open');
+      updateMotion();
+    }
+    function resize() {
+      if (compact.matches) measure();
+      else finish();
+    }
+    function reveal() {
+      if (!compact.matches) return;
+      clearTimeout(timer);
+      if (!menu.open) {
+        if (!menu.querySelector('.eclipse-panel')) prepare();
+        toggle.focus({preventScroll:true});
+        menu.showModal();
+        document.body.classList.add('dialog-open');
+        menu.querySelector('.eclipse-panel').scrollTop = 0;
+        measure();
+        window.addEventListener('resize', resize);
+        updateMotion();
+        // Commit the collapsed circle before starting the transition.
+        menu.getBoundingClientRect();
+      }
+      toggle.setAttribute('aria-expanded', 'true');
+      menu.classList.add('revealed');
+    }
+    function dismiss() {
+      if (!menu.classList.contains('revealed')) return;
+      menu.classList.remove('revealed');
+      if (reduced.matches || paused) finish();
+      else timer = setTimeout(finish, 400);
+    }
+    toggle.addEventListener('click', reveal);
+    close.addEventListener('click', () => menu.classList.contains('revealed') ? dismiss() : reveal());
+    menu.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', dismiss));
+    window.addEventListener('pagehide', () => { if (menu.open) finish(); });
   }
   const visibleMedia = new Map();
   if ('IntersectionObserver' in window) {
