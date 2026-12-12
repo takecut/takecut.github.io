@@ -60,11 +60,13 @@ const fn=source.slice(start,end);
 for(const links of [overrides,[]])for(const id of ['criativo-trafego-pago-3d','youtube-narrativo','ia-marca']){
   let video;
   const elements=new Map();
-  const get=key=>{if(!elements.has(key))elements.set(key,{querySelector:()=>null,replaceChildren(){},append(v){video=v;}});return elements.get(key)};
+  const get=key=>{if(!elements.has(key))elements.set(key,{style:{setProperty(){}},focus(){},querySelector:()=>null,replaceChildren(){},append(v){video=v;}});return elements.get(key)};
   const context={catalog:projects,currentProject:null,$:get,$$:()=>links,desktopThumbnails:{matches:false},
     document:{createElement:()=>({setAttribute(){}}),body:{classList:{add(){}}}},
     displayCopy:x=>x,updateViewerCopy(p){context.shown=p},projectSequence:()=>projects.map(p=>p.id),
-    viewer:{open:true,scrollTop:0},updateMotion(){},safePlay(){}};
+    closingRoom:false,reduced:{matches:true},releasePlayer(){},illuminate(){},
+    installPlayer(media,player){assert.equal(player,video);assert.equal(media,get('#viewerMedia'))},
+    viewer:{open:true,scrollTop:0,classList:{toggle(){}}},updateMotion(){},safePlay(){}};
   vm.runInNewContext(fn+';showProject('+JSON.stringify(id)+');',context);
   const target=links.find(n=>n.dataset.project===id)?.dataset.mediaProject||id;
   assert.equal(video.src,projects.find(p=>p.id===target).fullVideo);
