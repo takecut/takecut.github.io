@@ -791,16 +791,20 @@ span.screen-copy.copy-mobile { display: none; }
   .footer-brand { grid-column: 1 / -1; }
 }
 
-/* Blender collection: original-image depth fallback, without synthetic cutout. */
+/* Real original-pixel layers. Assets are only requested by desktop media rules. */
+.blender-depth .depth-scene{display:none}
 @media(min-width:901px){
- .collection-link.blender-depth{position:relative;isolation:isolate;display:grid;grid-template-columns:43% 57%;min-height:320px;padding:36px;border-radius:22px;background:#0b0b0c;border:1px solid #ffffff14;overflow:hidden;perspective:1200px;gap:0}
+ .collection-link.blender-depth{position:relative;isolation:isolate;display:grid;grid-template-columns:43% 57%;min-height:352px;padding:36px;border-radius:22px;background:#0b0b0c;border:1px solid #ffffff14;overflow:visible;perspective:1200px;gap:0}
  .collection-link.blender-depth>div{grid-column:1;grid-row:1;position:relative;z-index:2;padding-right:20px;pointer-events:none}
  .collection-link.blender-depth h3{font-size:clamp(26px,2.8vw,44px);line-height:1.1}
- .collection-link.blender-depth>picture{grid-column:2;grid-row:1;width:100%;height:280px;position:relative;transform:translate3d(var(--depth-x,0px),var(--depth-y,0px),24px) rotateY(var(--depth-ry,0deg)) rotateX(var(--depth-rx,0deg)) scale(var(--depth-scale,1));mask-image:linear-gradient(90deg,transparent,#000 14%,#000 93%,transparent);pointer-events:none}
- .collection-link.blender-depth>picture img{width:100%;height:100%;object-fit:cover;object-position:center;transform:none!important}
- .collection-link.blender-depth:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 75% 48%,#00ffb212,transparent 65%);opacity:.65;transition:opacity .5s;pointer-events:none}
+ .collection-link.blender-depth>picture{display:none}
+ .blender-depth .depth-scene{display:block;position:absolute;inset:0;pointer-events:none;perspective:1200px}
+ .blender-depth .depth-backdrop{position:absolute;inset:0;overflow:hidden;border-radius:22px;background:#050c0a}
+ .blender-depth .depth-background{position:absolute;inset:-16px;background:url('/assets/images/blender-depth-background.webp') center/cover;transform:translate3d(var(--depth-bg-x,0px),var(--depth-bg-y,0px),0) scale(1.04)}
+ .blender-depth .depth-atmosphere{position:absolute;inset:0;background:radial-gradient(ellipse at 75% 45%,#00ffb22b,transparent 60%);opacity:.55;transform:translate3d(var(--depth-at-x,0px),var(--depth-at-y,0px),0);transition:opacity .5s}
+ .blender-depth .depth-character{position:absolute;left:40%;right:0;top:-22px;bottom:0;background:url('/assets/images/blender-depth-character.webp') center bottom/auto 100% no-repeat;mask-image:linear-gradient(#000 88%,transparent 100%);transform-origin:50% 70%;transform:translate3d(var(--depth-x,0px),var(--depth-y,0px),24px) rotateY(var(--depth-ry,0deg)) rotateX(var(--depth-rx,0deg)) scale(var(--depth-scale,1))}
  .collection-link.blender-depth .collection-arrow{position:absolute;bottom:24px;left:36px;z-index:2}
  .collection-link.blender-depth:focus-visible{outline:2px solid #00ffb2;outline-offset:5px}
 }
-@media(min-width:901px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.blender-depth.depth-active>picture{will-change:transform}.blender-depth.depth-active:before{opacity:1}}
-@media(max-width:900px),(prefers-reduced-motion:reduce){.collection-link.blender-depth,.collection-link.blender-depth picture,.collection-link.blender-depth img{animation:none!important;transition:none!important;transform:none!important}}
+@media(min-width:901px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.blender-depth.depth-active .depth-character,.blender-depth.depth-active .depth-background,.blender-depth.depth-active .depth-atmosphere{will-change:transform}.blender-depth.depth-active .depth-atmosphere{opacity:1}}
+@media(max-width:900px),(prefers-reduced-motion:reduce){.collection-link.blender-depth,.collection-link.blender-depth picture,.collection-link.blender-depth img,.blender-depth .depth-character,.blender-depth .depth-background,.blender-depth .depth-atmosphere{animation:none!important;transition:none!important;transform:none!important}}
