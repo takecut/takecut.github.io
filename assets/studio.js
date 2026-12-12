@@ -209,8 +209,8 @@
     }
     toggle.addEventListener('click', reveal);
     close.addEventListener('click', () => menu.classList.contains('revealed') ? dismiss() : reveal());
-    menu.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
-    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', dismiss));
+    menu.addEventListener('cancel', event => { event.preventDefault(); finish(); });
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', finish));
     window.addEventListener('pagehide', () => { if (menu.open) finish(); });
   }
   const visibleMedia = new Map();
