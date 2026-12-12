@@ -37,7 +37,7 @@ function render() {
       <div class="plans-conditions-heading"><h2 id="conditions-title">Como funciona sua contratação</h2><p>Tudo o que você precisa saber antes de começar.</p></div>
       <div class="plans-conditions-list">${data.conditions.map(item=>`<details class="plans-condition"><summary id="condition-${item.id}" aria-controls="condition-answer-${item.id}"><span><strong>${e(item.title)}</strong><span class="condition-summary">${e(item.summary)}</span></span><span class="condition-symbol" aria-hidden="true"></span></summary><div class="condition-answer" id="condition-answer-${item.id}" role="region" aria-labelledby="condition-${item.id}"><div><p>${e(item.content)}</p></div></div></details>`).join('')}</div>
     </section>
-    <section class="plans-closing" id="contact"><h2>${e(data.closing.title)}</h2><p>${e(data.closing.subtitle)}</p><a class="pricing-button" href="${e(whatsapp(data.messages.general))}" target="_blank" rel="noopener">${e(data.closing.button)}${arrow}</a></section>
+    <section class="plans-closing" id="contact"><h2>${e(data.closing.title)}</h2><p>${e(data.closing.subtitle)}</p><a class="pricing-button" data-request-cta="plans_closing" href="/solicitar-video/">${e(data.closing.button)}${arrow}</a></section>
   </div><script src="/assets/plans.js?v=20261020-plans" defer></script>`;
 }
 function schemas() {
