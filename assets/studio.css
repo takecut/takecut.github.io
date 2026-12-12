@@ -784,7 +784,7 @@ span.screen-copy.copy-mobile { display: none; }
  }
  .home-page #work > .all-work:is(:hover,:focus-visible) { background:#68ffd1; }
  .home-page #cases .case-grid {
-   --case-gap:clamp(96px,9vw,144px);
+   --case-gap:clamp(144px,15vw,240px);
    column-gap:var(--case-gap); max-width:calc(896px + var(--case-gap));
  }
  .collection-link.blender-depth:focus-visible{outline:2px solid #00ffb2;outline-offset:5px}

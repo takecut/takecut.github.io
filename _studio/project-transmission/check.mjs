@@ -43,7 +43,8 @@ assert.ok(!home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)[0].includes('
 assert.ok(!home.match(/<div class="menu-bottom">[\s\S]*?<\/div>/)[0].includes('wa.me'));
 for(const route of ['planos/index.html','portfolio/index.html']){
  const ctas=[...read(route).matchAll(/data-request-cta="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(ctas,route.startsWith('portfolio/')?['header','mobile_menu','final']:['header','mobile_menu']);
+ assert.deepEqual(ctas,['header','mobile_menu',route.startsWith('portfolio/')?'final':'plans_closing']);
+ if(route.startsWith('planos/')) assert.match(read(route),/data-request-cta="plans_closing" href="\/solicitar-video\/">Começar um projeto/);
 }
 const pub=read('assets/transmission.js'),admin=read('assets/transmission-admin.js');
 assert.match(pub,/body\.company_fax=body\.request_check\|\|'';delete body\.request_check/);
