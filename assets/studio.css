@@ -841,6 +841,8 @@ span.screen-copy.copy-mobile { display: none; }
 /* THE ECLIPSE — only while the compact header is in use. */
 @media (max-width:900px) {
   html:has(#mobileMenu[open]) { overflow:hidden; }
+  html:has(body.menu-cut) { scroll-behavior:auto; }
+  body.menu-cut.is-leaving .page-transition { transition:none; }
   #mobileMenu[open] {
     --ease:cubic-bezier(.22,1,.36,1);
     --pad:clamp(24px,6.5vw,30px);

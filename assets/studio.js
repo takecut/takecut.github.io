@@ -210,7 +210,16 @@
     toggle.addEventListener('click', reveal);
     close.addEventListener('click', () => menu.classList.contains('revealed') ? dismiss() : reveal());
     menu.addEventListener('cancel', event => { event.preventDefault(); finish(); });
-    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', finish));
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', event => {
+      // Cover the page in the same frame that releases the modal.
+      if (!event.defaultPrevented && !event.button && !event.metaKey && !event.ctrlKey &&
+          !event.shiftKey && !event.altKey && !a.target && a.origin === location.origin &&
+          a.pathname === location.pathname && a.hash && !reduced.matches) {
+        document.body.classList.add('menu-cut', 'is-leaving');
+        setTimeout(() => document.body.classList.remove('menu-cut', 'is-leaving'), 220);
+      }
+      finish();
+    }));
     window.addEventListener('pagehide', () => { if (menu.open) finish(); });
   }
   const visibleMedia = new Map();
@@ -375,10 +384,11 @@
     if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute('download') || reduced.matches) return;
     const url = new URL(link.href);
     if (url.origin !== location.origin || !/^https?:$/.test(url.protocol) || url.pathname === location.pathname) return;
+    if (menu?.contains(link)) document.body.classList.add('menu-cut');
     event.preventDefault(); document.body.classList.add('is-leaving'); stopPreview();
     setTimeout(() => location.assign(url.href), 220);
   });
-  addEventListener('pageshow', () => document.body.classList.remove('is-leaving'));
+  addEventListener('pageshow', () => document.body.classList.remove('is-leaving', 'menu-cut'));
   updateMotion();
 })();
 // Blender card: independent original-pixel foreground, empty background and light.
