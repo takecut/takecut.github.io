@@ -277,11 +277,20 @@
   }
   $('#searchInput')?.addEventListener('input', filterGear); $$('.gear-filters input').forEach(input => input.addEventListener('change', filterGear));
   const reviews = $$('.review-slide'); let reviewIndex = 0;
-  function stepReview(step) { if (!reviews.length) return; reviewIndex = (reviewIndex + step + reviews.length) % reviews.length; reviews.forEach((r,i) => { r.hidden = i !== reviewIndex; }); $('#reviewPosition').textContent = `${String(reviewIndex+1).padStart(2,'0')} / ${String(reviews.length).padStart(2,'0')}`; }
+  function renderReviews() { if (!reviews.length) return; reviews.forEach((r,i) => { const delta = (i - reviewIndex + reviews.length) % reviews.length; const slot = ['center','right-near','right-far'][delta] || (delta===reviews.length-1?'left-near':delta===reviews.length-2?'left-far':'off'); r.dataset.slot=slot; const current=slot==='center'; r.toggleAttribute('inert',!current && slot==='off'); r.setAttribute('aria-hidden',slot==='off'?'true':'false'); r.querySelector('.review-promote').tabIndex=current||slot==='off'?-1:0; r.querySelector('small a').tabIndex=current?0:-1; }); $('#reviewPosition').textContent = `${String(reviewIndex+1).padStart(2,'0')} / ${String(reviews.length).padStart(2,'0')}`; }
+  function stepReview(step) { if (!reviews.length) return; reviewIndex = (reviewIndex + step + reviews.length) % reviews.length; renderReviews(); }
   $$('[data-review-step]').forEach(button => button.addEventListener('click', () => stepReview(Number(button.dataset.reviewStep))));
+  $$('[data-review-select]').forEach(button => button.addEventListener('click', () => { reviewIndex=Number(button.dataset.reviewSelect); renderReviews(); }));
+  renderReviews();
   let touch = null;
   $('.reviews-stage')?.addEventListener('touchstart', event => { touch = event.changedTouches[0]; }, {passive:true});
   $('.reviews-stage')?.addEventListener('touchend', event => { if (!touch) return; const end = event.changedTouches[0]; const dx = end.clientX - touch.clientX; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(end.clientY-touch.clientY)) stepReview(dx > 0 ? -1 : 1); touch = null; }, {passive:true});
+  const gravityStage=$('.reviews-stage');
+  let gravityFrame=0;
+  function gravityReset(){ if(!gravityStage)return; cancelAnimationFrame(gravityFrame);gravityFrame=0;gravityStage.style.removeProperty('--gravity-x');gravityStage.style.removeProperty('--gravity-y'); }
+  gravityStage?.addEventListener('pointermove',event=>{if(!desktopThumbnails.matches||!fine.matches||!canAnimate()||reduced.matches)return;const rect=gravityStage.getBoundingClientRect();const x=(event.clientX-rect.left)/rect.width-.5;const y=(event.clientY-rect.top)/rect.height-.5;if(gravityFrame)cancelAnimationFrame(gravityFrame);gravityFrame=requestAnimationFrame(()=>{gravityStage.style.setProperty('--gravity-x',`${(x*12).toFixed(1)}px`);gravityStage.style.setProperty('--gravity-y',`${(y*8).toFixed(1)}px`);gravityFrame=0;});},{passive:true});
+  gravityStage?.addEventListener('pointerleave',gravityReset);
+  desktopThumbnails.addEventListener('change',gravityReset);reduced.addEventListener('change',gravityReset);
   const cursor = $('.custom-cursor');
   document.addEventListener('pointermove', event => {
     const active = fine.matches && !reduced.matches && !paused && !!event.target.closest('.work-media') && !viewer.open;
