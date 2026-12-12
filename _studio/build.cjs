@@ -32,7 +32,7 @@ function page(file,body,{title,description,jsonld=[],active='',bodyClass='',imag
   if(!jsonld.length&&old)jsonld=old.jsonld;
   jsonld=require('./search.cjs').enrich(jsonld,{canonical,title,description,route,home,breadcrumbParent});
   const analytics=!file.startsWith('admin/')?`<script src="/assets/analytics.js?v=20261209"></script><script async src="https://www.googletagmanager.com/gtag/js?id=AW-17039172373"></script>`:'';
-  const assetVersion=home?'20261211-the-gravity':version;
+  const assetVersion=home?'20261211-gravity-margins':version;
   const html=`<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
