@@ -42,7 +42,7 @@
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }));
-  let hero = $('#heroVideo');
+  const hero = $('#heroVideo');
   let activePreview = null;
   let activeFullVideo = null;
   let heroVisible = true;
@@ -51,58 +51,75 @@
   let returnFocus = null;
   const canAnimate = () => !paused && !document.hidden && !viewer?.open && !menu?.open && (!activeFullVideo || activeFullVideo.paused);
   const safePlay = video => { const result = video.play(); if (result) result.catch(() => {}); };
-  // Keep the first frame ready while the other element plays the mobile loop.
-  // The native loop stays enabled if a browser defers loading the standby video.
-  if (hero && mobile.matches) {
-    const original = hero;
-    let standby;
-    let pending = false;
-    function prepareLoop() {
-      if (standby || !mobile.matches || original.getAttribute('src') !== original.dataset.mobile) return;
-      standby = original.cloneNode(false);
-      standby.removeAttribute('id');
-      standby.removeAttribute('autoplay');
-      standby.muted = true;
-      standby.style.opacity = '0';
-      standby.setAttribute('aria-hidden','true');
-      original.after(standby);
-      standby.addEventListener('timeupdate', scheduleSwap);
+  // Feed the same encoded mobile frames into a continuous timeline. No seek or
+  // second decoder at the seam. Native looping remains the compatibility path.
+  function startMobileFilm(video) {
+    const Source = window.MediaSource || window.ManagedMediaSource;
+    const mime = 'video/mp4; codecs="avc1.64042a"';
+    if (!Source?.isTypeSupported(mime)) {
+      video.src = video.dataset.mobile;
+      return;
     }
-    function scheduleSwap(event) {
-      const current = event.target;
-      if (current !== hero || pending || current.paused || !standby || !Number.isFinite(current.duration) || current.duration - current.currentTime > .45) return;
-      pending = true;
-      function checkFrame() {
-        const remaining = current.duration - current.currentTime;
-        if (current !== hero || current.paused || remaining > .5 || !mobile.matches || !canAnimate() || !heroVisible || activePreview) {
-          pending = false;
-          return;
-        }
-        if (remaining > .055) {
-          requestAnimationFrame(checkFrame);
-          return;
-        }
-        if (standby.readyState < 3 || standby.seeking) { pending = false; return; }
-        const next = standby;
-        next.play().then(() => {
-          if (current.paused || current !== hero || !canAnimate() || !heroVisible || activePreview) {
-            next.pause();
-            next.currentTime = 0;
-            return;
-          }
-          hero = next;
-          standby = current;
-          next.style.opacity = '1';
-          current.style.opacity = '0';
-          current.pause();
-          current.currentTime = 0;
-        }).catch(() => {}).finally(() => { pending = false; });
-      }
-      checkFrame();
+    const source = new Source();
+    const url = URL.createObjectURL(source);
+    const controller = new AbortController();
+    const {signal} = controller;
+    const chunks = [];
+    let buffer, complete = false, replay = false;
+    function fallback() {
+      if (signal.aborted) return;
+      controller.abort();
+      URL.revokeObjectURL(url);
+      chunks.length = 0;
+      video.src = video.dataset.mobile;
+      updateMotion();
     }
-    original.addEventListener('playing',prepareLoop,{once:true});
-    original.addEventListener('timeupdate',scheduleSwap);
+    function fill() {
+      if (signal.aborted || !complete || buffer.updating || source.readyState !== 'open') return;
+      try {
+        const ranges = buffer.buffered;
+        const now = video.currentTime;
+        if (!ranges.length || now < ranges.start(0)) return fallback();
+        if (ranges.start(0) < now - 6) {
+          buffer.remove(0,now - 3);
+        } else if (ranges.end(ranges.length-1) - now < 4) {
+          if (replay) return fallback();
+          replay = true;
+          buffer.appendBuffer(chunks[0]);
+        } else replay = false;
+      } catch { fallback(); }
+    }
+    video.addEventListener('error',fallback,{signal});
+    source.addEventListener('sourceopen',async () => {
+      try {
+        buffer = source.addSourceBuffer(mime);
+        buffer.mode = 'sequence';
+        buffer.addEventListener('error',fallback,{signal});
+        const response = await fetch(video.dataset.mobile,{signal});
+        if (!response.ok) throw new Error('Mobile film unavailable');
+        const reader = response.body.getReader();
+        // Play while downloading; keep one copy to append on subsequent laps.
+        while (!signal.aborted) {
+          const {done,value} = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          buffer.appendBuffer(value);
+          await new Promise(resolve => buffer.addEventListener('updateend',resolve,{once:true}));
+        }
+        if (signal.aborted) return;
+        const film = await new Blob(chunks).arrayBuffer();
+        chunks.length = 0;
+        chunks.push(film);
+        complete = true;
+        buffer.addEventListener('updateend',fill,{signal});
+        video.addEventListener('timeupdate',fill,{signal});
+        fill();
+      } catch { fallback(); }
+    },{once:true,signal});
+    video.disableRemotePlayback = true;
+    video.src = url;
   }
+
   function stopPreview() {
     if (!activePreview) return;
     const video = activePreview.querySelector('video');
@@ -130,7 +147,8 @@
         if (!hero.hasAttribute('src')) {
           // Fetch the short loop fully once motion is allowed, not on reduced-motion/data-saving visits.
           hero.preload = 'auto';
-          hero.src = mobile.matches ? hero.dataset.mobile : hero.dataset.desktop;
+          if (mobile.matches) startMobileFilm(hero);
+          else hero.src = hero.dataset.desktop;
         }
         hero.muted = true; safePlay(hero);
       } else hero.pause();
@@ -635,14 +653,126 @@
   $('#searchInput')?.addEventListener('input', filterGear); $$('.gear-filters input').forEach(input => input.addEventListener('change', filterGear));
   const reviews = $$('.review-slide'); let reviewIndex = 0;
   function renderReviews() { if (!reviews.length) return; reviews.forEach((r,i) => { const delta = (i - reviewIndex + reviews.length) % reviews.length; const slot = ['center','right-near','right-far'][delta] || (delta===reviews.length-1?'left-near':delta===reviews.length-2?'left-far':'off'); r.dataset.slot=slot; const current=slot==='center'; r.toggleAttribute('inert',!current && slot==='off'); r.setAttribute('aria-hidden',slot==='off'?'true':'false'); r.querySelector('.review-promote').tabIndex=current||slot==='off'?-1:0; r.querySelector('small a').tabIndex=current?0:-1; }); $('#reviewPosition').textContent = `${String(reviewIndex+1).padStart(2,'0')} / ${String(reviews.length).padStart(2,'0')}`; }
-  function stepReview(step) { if (!reviews.length) return; reviewIndex = (reviewIndex + step + reviews.length) % reviews.length; renderReviews(); }
+  function stepReview(step) { if (reviews.length<2) return; if (mobile.matches) return shiftPocket(step); reviewIndex = (reviewIndex + step + reviews.length) % reviews.length; renderReviews(); }
   $$('[data-review-step]').forEach(button => button.addEventListener('click', () => stepReview(Number(button.dataset.reviewStep))));
   $$('[data-review-select]').forEach(button => button.addEventListener('click', () => { reviewIndex=Number(button.dataset.reviewSelect); renderReviews(); }));
   renderReviews();
   let touch = null;
-  $('.reviews-stage')?.addEventListener('touchstart', event => { touch = event.changedTouches[0]; }, {passive:true});
-  $('.reviews-stage')?.addEventListener('touchend', event => { if (!touch) return; const end = event.changedTouches[0]; const dx = end.clientX - touch.clientX; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(end.clientY-touch.clientY)) stepReview(dx > 0 ? -1 : 1); touch = null; }, {passive:true});
-  const gravityStage=$('.reviews-stage');
+  $('.reviews-stage')?.addEventListener('touchstart', event => { if (!mobile.matches) touch = event.changedTouches[0]; }, {passive:true});
+  $('.reviews-stage')?.addEventListener('touchend', event => { if (mobile.matches || !touch) return; const end = event.changedTouches[0]; const dx = end.clientX - touch.clientX; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(end.clientY-touch.clientY)) stepReview(dx > 0 ? -1 : 1); touch = null; }, {passive:true});
+  const gravityStage = $('.reviews-stage');
+  const initials = reviews.map(card => card.querySelector('.review-avatar').textContent);
+  const ease = 'cubic-bezier(.22,1,.36,1)';
+  let drag, pocketEvents, assembly, assembled = false;
+  const effects = new Set();
+  function animatePocket(el, frames, duration, delay=0) {
+    if (!el.animate || paused || reduced.matches) return;
+    const fx = el.animate(frames,{duration,delay,easing:ease,fill:'backwards'});
+    effects.add(fx);
+    fx.onfinish = fx.oncancel = () => effects.delete(fx);
+    return fx;
+  }
+  function clearPocket() {
+    effects.forEach(fx => fx.cancel());
+    effects.clear();
+    gravityStage.querySelector('.pocket-out')?.remove();
+    reviews[reviewIndex].style.removeProperty('transform');
+    drag = null;
+  }
+  function syncPocket() {
+    reviews.forEach((card,i) => {
+      const active = i === reviewIndex;
+      card.toggleAttribute('inert',!active);
+      card.setAttribute('aria-hidden',String(!active));
+      card.querySelector('.review-promote').tabIndex = -1;
+      card.querySelector('.review-avatar').textContent = Array.from(card.querySelector('strong').textContent.trim())[0]?.toLocaleUpperCase('pt-BR') || '';
+    });
+  }
+  function shiftPocket(step) {
+    const outgoing = reviews[reviewIndex];
+    const height = gravityStage.offsetHeight;
+    const start = getComputedStyle(outgoing).transform;
+    clearPocket();
+    if (!paused && !reduced.matches && outgoing.animate) {
+      const copy = outgoing.cloneNode(true);
+      copy.classList.add('pocket-out');
+      copy.querySelector('.review-promote')?.remove();
+      copy.inert = true;
+      copy.setAttribute('aria-hidden','true');
+      gravityStage.append(copy);
+      const fx = animatePocket(copy,[{transform:start,opacity:1},{transform:'translateX('+(-step*105)+'%)',opacity:0}],360);
+      fx.addEventListener('finish',()=>copy.remove());
+    }
+    reviewIndex = (reviewIndex + step + reviews.length) % reviews.length;
+    renderReviews();
+    syncPocket();
+    const next = reviews[reviewIndex];
+    animatePocket(gravityStage,[{height:height+'px'},{height:next.offsetHeight+'px'}],310);
+    animatePocket(next,[{transform:'translate3d(0,-12px,-30px) scale(.95)',opacity:0},{transform:'none',opacity:1}],350,100);
+    for (const card of reviews.filter(c=>c.dataset.slot.startsWith('right'))) {
+      animatePocket(card,[{opacity:0},{opacity:getComputedStyle(card).opacity}],200,250);
+    }
+  }
+  function configurePocket() {
+    if (!gravityStage || !reviews.length) return;
+    pocketEvents?.abort();
+    assembly?.disconnect();
+    clearPocket();
+    if (!mobile.matches) {
+      reviews.forEach((card,i)=>card.querySelector('.review-avatar').textContent=initials[i]);
+      renderReviews();
+      return;
+    }
+    syncPocket();
+    if (!assembled && window.IntersectionObserver) {
+      assembly = new IntersectionObserver(entries=>{
+        if (!entries[0].isIntersecting || !mobile.matches) return;
+        assembled = true;
+        assembly.disconnect();
+        animatePocket($('.reviews-heading'),[{opacity:0},{opacity:1}],300);
+        animatePocket(gravityStage,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],450,50);
+        animatePocket($('.review-controls'),[{opacity:0},{opacity:1}],300,300);
+      });
+      assembly.observe(gravityStage);
+    }
+    if (reviews.length < 2) return;
+    pocketEvents = new AbortController();
+    const on = (type,fn) => gravityStage.addEventListener(type,fn,{signal:pocketEvents.signal,passive:true});
+    on('pointerdown',e=>{
+      if (!e.isPrimary || e.button || e.target.closest('a,button')) return;
+      clearPocket();
+      drag = {id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,width:gravityStage.clientWidth};
+      gravityStage.setPointerCapture(e.pointerId);
+    });
+    on('pointermove',e=>{
+      if (drag?.id !== e.pointerId) return;
+      const x=e.clientX-drag.x,y=e.clientY-drag.y;
+      if (!drag.horizontal) {
+        if (Math.max(Math.abs(x),Math.abs(y))<8) return;
+        if (Math.abs(x)<Math.abs(y)*1.25) { drag=null; return; }
+        drag.horizontal=true;
+      }
+      if (!paused && !reduced.matches) reviews[reviewIndex].style.transform='translateX('+x+'px) rotate('+Math.max(-3,Math.min(3,x/drag.width*6))+'deg)';
+    });
+    function end(e) {
+      if (drag?.id !== e.pointerId) return;
+      const dx=e.clientX-drag.x, distance=Math.abs(dx);
+      if (e.type==='pointerup' && drag.horizontal && (distance>=drag.width*.25 || (distance>32 && distance/(e.timeStamp-drag.time)>.55))) {
+        stepReview(dx>0?-1:1);
+      } else {
+        const card=reviews[reviewIndex];
+        if (card.style.transform) animatePocket(card,[{transform:card.style.transform},{transform:'none'}],300);
+        card.style.removeProperty('transform');
+        drag=null;
+      }
+    }
+    on('pointerup',end);
+    on('pointercancel',end);
+    on('lostpointercapture',end);
+  }
+  mobile.addEventListener('change',configurePocket);
+  configurePocket();
+
   let gravityFrame=0;
   function gravityReset(){ if(!gravityStage)return; cancelAnimationFrame(gravityFrame);gravityFrame=0;gravityStage.style.removeProperty('--gravity-x');gravityStage.style.removeProperty('--gravity-y'); }
   gravityStage?.addEventListener('pointermove',event=>{if(!desktopThumbnails.matches||!fine.matches||!canAnimate()||reduced.matches)return;const rect=gravityStage.getBoundingClientRect();const x=(event.clientX-rect.left)/rect.width-.5;const y=(event.clientY-rect.top)/rect.height-.5;if(gravityFrame)cancelAnimationFrame(gravityFrame);gravityFrame=requestAnimationFrame(()=>{gravityStage.style.setProperty('--gravity-x',`${(x*12).toFixed(1)}px`);gravityStage.style.setProperty('--gravity-y',`${(y*8).toFixed(1)}px`);gravityFrame=0;});},{passive:true});
