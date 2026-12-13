@@ -635,8 +635,8 @@
       stage.style.setProperty('--ambient','rgb('+r+' '+g+' '+b+')');
     }
     function display(i, animate) {
-      const previous = panels[active];
-      const frame = previous.querySelector('.timeline-frame');
+      const direction = i > active ? 1 : -1;
+      const previous = images[active];
       const height = stage.offsetHeight;
       stage.querySelector('.frame-out')?.remove();
       stage.getAnimations?.({subtree:true}).forEach(fx=>{ if (fx.id==='frame-cut') fx.cancel(); });
@@ -652,11 +652,25 @@
       light(images[i]);
       if (!animate || paused || reduced.matches || !stage.animate) return;
       const cut = (el,frames,duration,delay=0) => el.animate(frames,{id:'frame-cut',duration,delay,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
-      const old = frame.cloneNode(true);
+      // Both shots share the same rounded viewport. Reveal from the direction
+      // of travel, keeping the incoming frame opaque behind the outgoing one.
+      const old = previous.cloneNode(false);
+      old.loading = 'eager';
       old.classList.add('frame-out');
       old.setAttribute('aria-hidden','true');
-      panels[i].append(old);
-      cut(old,[{opacity:1},{opacity:0}],460).onfinish=()=>old.remove();
+      images[i].parentElement.append(old);
+      const duration = compact.matches ? 480 : 560;
+      const shift = compact.matches ? 3 : 4;
+      cut(images[i],[
+        {transform:'translateX('+(direction*shift)+'%) scale(1.09)'},
+        {transform:'none'}
+      ],duration+100);
+      const exit = old.animate([
+        {clipPath:'inset(0 0 0 0)',transform:'none',opacity:1},
+        {clipPath:direction>0?'inset(0 100% 0 0)':'inset(0 0 0 100%)',
+          transform:'translateX('+(-direction*shift)+'%) scale(1.09)',opacity:0}
+      ],{id:'frame-cut',duration,easing:'cubic-bezier(.65,0,.22,1)',fill:'forwards'});
+      exit.onfinish=exit.oncancel=()=>old.remove();
       if (compact.matches) cut(stage,[{height:height+'px'},{height:panels[i].offsetHeight+'px'}],300);
       [...panels[i].querySelector('.timeline-copy').children].forEach((el,n)=>{
         cut(el,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],300,n*35);
