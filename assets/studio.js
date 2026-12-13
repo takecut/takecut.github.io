@@ -700,7 +700,10 @@
       copy.inert = true;
       copy.setAttribute('aria-hidden','true');
       gravityStage.append(copy);
-      const fx = animatePocket(copy,[{transform:start,opacity:1},{transform:'translateX('+(-step*105)+'%)',opacity:0}],360);
+      const fx = animatePocket(copy,[
+        {transform:start,opacity:1},
+        {transform:'translate3d('+(-step*108)+'%,14px,0) rotate('+(-step*3)+'deg) scale(.94)',opacity:0}
+      ],420);
       fx.addEventListener('finish',()=>copy.remove());
     }
     reviewIndex = (reviewIndex + step + reviews.length) % reviews.length;
@@ -708,9 +711,21 @@
     syncPocket();
     const next = reviews[reviewIndex];
     animatePocket(gravityStage,[{height:height+'px'},{height:next.offsetHeight+'px'}],310);
-    animatePocket(next,[{transform:'translate3d(0,-12px,-30px) scale(.95)',opacity:0},{transform:'none',opacity:1}],350,100);
+    animatePocket(next,[
+      {transform:'translate3d('+(step*12)+'%,-18px,-55px) scale(.91)',opacity:.35},
+      {transform:'translate3d(0,0,0) scale(1)',opacity:1}
+    ],530,50);
+    for (const [i,el] of [...next.querySelectorAll('blockquote,figcaption,small')].entries()) {
+      animatePocket(el,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],340,105+i*40);
+    }
+    const arrow = gravityStage.parentElement.querySelector('[data-review-step="'+step+'"] svg');
+    if (arrow) animatePocket(arrow,[
+      {transform:'translateX(0)'},{transform:'translateX('+(step*5)+'px)',offset:.45},{transform:'translateX(0)'}
+    ],430);
+    animatePocket($('#reviewPosition'),[{opacity:.25,transform:'translateY(6px)',color:'#00ffb2'},{opacity:1,transform:'none',color:'#a3a3a8'}],400);
     for (const card of reviews.filter(c=>c.dataset.slot.startsWith('right'))) {
-      animatePocket(card,[{opacity:0},{opacity:getComputedStyle(card).opacity}],200,250);
+      const pose = getComputedStyle(card);
+      animatePocket(card,[{transform:'translate3d(0,0,-72px) scale(.86)',opacity:0},{transform:pose.transform,opacity:pose.opacity}],420,120);
     }
   }
   function configurePocket() {
@@ -730,7 +745,10 @@
         assembled = true;
         assembly.disconnect();
         animatePocket($('.reviews-heading'),[{opacity:0},{opacity:1}],300);
-        animatePocket(gravityStage,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],450,50);
+        animatePocket(gravityStage,[{opacity:0,transform:'translateY(24px) scale(.94)'},{opacity:1,transform:'none'}],560,50);
+        for (const card of reviews.filter(c=>c.dataset.slot.startsWith('right'))) {
+          animatePocket(card,[{transform:'translateY(0) scale(.9)',opacity:0},{transform:getComputedStyle(card).transform,opacity:getComputedStyle(card).opacity}],460,190);
+        }
         animatePocket($('.review-controls'),[{opacity:0},{opacity:1}],300,300);
       });
       assembly.observe(gravityStage);
