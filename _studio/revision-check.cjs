@@ -48,6 +48,7 @@ for(const mobile of [true,false])for(const allowed of [true,false]){
  let plays=0,pauses=0;
  const hero={dataset:{mobile:heroConfig.mobileVideo,desktop:heroConfig.desktopVideo},hasAttribute(){return !!this.src;},pause(){pauses++;}};
  const context={hero,mobile:{matches:mobile},paused:!allowed,heroVisible:true,activePreview:null,
+  startMobileFilm(video){assert.equal(mobile,true);video.src=video.dataset.mobile},
   document:{hidden:false,body:{classList:{toggle(){}}}},$$:()=>[],canAnimate:()=>allowed,stopPreview(){},safePlay(){plays++;}};
  vm.runInNewContext(motionFunction+';updateMotion();',context);
  assert.equal(plays,allowed?1:0);assert.equal(pauses,allowed?0:1);

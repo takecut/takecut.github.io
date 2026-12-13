@@ -30,7 +30,7 @@ function policy(file, nodes) {
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data:" + google + (home ? ' https://www.google-analytics.com https://google.com https://www.google.com.br' : ''),
     "connect-src 'self'" + (file.startsWith('admin/')||file==='solicitar-video/index.html'?' https://onezlzixbvotmfiybben.supabase.co':'') + google + (home ? ' https://www.google-analytics.com https://ad.doubleclick.net https://google.com https://www.google.com.br' : ''),
-    "media-src 'self'",
+    "media-src 'self'" + (file === 'index.html' ? ' blob:' : ''),
     "frame-src " + (home ? 'https://www.youtube-nocookie.com https://www.youtube.com https://www.googletagmanager.com' : "'none'"),
     "worker-src 'none'", "manifest-src 'self'", 'upgrade-insecure-requests'
   ].join('; ') + ';';

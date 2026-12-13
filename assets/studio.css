@@ -818,7 +818,43 @@ span.screen-copy.copy-mobile { display: none; }
 .review-promote:focus-visible{outline:2px solid #00ffb2;outline-offset:3px;border-radius:26px}
 .review-controls{justify-content:center;margin-top:0;gap:20px}.review-controls .mono{font-size:13px;min-width:70px;text-align:center}
 @media(max-width:900px){.reviews-stage{min-height:570px}.review-slide{width:min(68%,520px)}.review-slide[data-slot=left-far],.review-slide[data-slot=right-far]{display:none}}
-@media(max-width:700px){.reviews-section{padding-block:78px}.reviews-heading{text-align:left;margin-bottom:28px}.reviews-heading h2{font-size:clamp(38px,10vw,52px)}.reviews-heading p{font-size:15px}.reviews-stage{min-height:390px;overflow:visible;background:radial-gradient(ellipse at 50% 50%,#003b2a25,transparent 70%)}.review-slide{width:100%;min-height:330px;padding:24px;top:0;left:0;transform:none!important}.review-slide[data-slot=center]{z-index:3}.review-slide:not([data-slot=center]){display:none}.review-slide[data-slot=center]:before,.review-slide[data-slot=center]:after{content:'';position:absolute;inset:10px 12px -10px;border:1px solid #ffffff19;border-radius:26px;background:#141416;z-index:-1}.review-slide[data-slot=center]:after{inset:20px 24px -20px;z-index:-2;opacity:.55}.review-slide[data-slot=center] .review-avatar{width:56px;height:56px;font-size:19px}.review-author strong{font-size:17px}.review-slide blockquote{font-size:clamp(18px,5vw,21px);line-height:1.5;margin:25px 0 18px}.review-controls{margin-top:8px}}
+/* THE GRAVITY POCKET */
+@media(max-width:700px) {
+  .reviews-section.shell { width:100%; padding:64px clamp(20px,5.6vw,24px); overflow:clip; }
+  .reviews-heading { text-align:left; margin-bottom:36px; }
+  .reviews-heading h2 { font-size:clamp(28px,7.5vw,38px); line-height:1.1; letter-spacing:-.04em; font-weight:650; }
+  .reviews-heading p { margin-top:12px; font-size:15px; }
+  .reviews-stage { min-height:0; overflow:visible; perspective:1000px; perspective-origin:50% 0; background:none; touch-action:pan-y pinch-zoom; }
+  .reviews-stage::before { content:""; position:absolute; inset:-36px; background:radial-gradient(ellipse,#00ffb20d,transparent 70%); pointer-events:none; }
+  .reviews-stage .review-slide {
+    inset:0 auto auto 0; width:100%; min-height:260px; padding:22px; margin:0;
+    background:#141416; border:1px solid #ffffff1a; border-radius:24px; box-shadow:0 14px 32px #0003;
+    transform:none; transform-origin:50% 0; filter:none; opacity:1; transition:none;
+  }
+  .review-slide[data-slot=center] { position:relative; z-index:3; }
+  .review-slide:not([data-slot=center]) { display:none; }
+  .reviews-stage .review-slide:is([data-slot=right-near],[data-slot=right-far]) {
+    display:flex; height:100%; min-height:0; overflow:hidden; pointer-events:none; background:#111113;
+    border-color:#ffffff12; transform:translate3d(0,-12px,-30px) scale(.95); opacity:.85; z-index:2;
+  }
+  .reviews-stage .review-slide[data-slot=right-far] { transform:translate3d(0,-24px,-60px) scale(.9); opacity:.55; z-index:1; }
+  .reviews-stage .review-slide:not([data-slot=center]) > * { visibility:hidden; }
+  .review-slide[data-slot=center]::before { content:"“" / ""; font:700 34px/1 Georgia,serif; color:#00ffb2; opacity:.85; height:26px; }
+  .reviews-stage .review-slide blockquote { order:0; margin:4px 0 24px; font-size:clamp(16px,4.25vw,18px); line-height:1.65; font-weight:400; letter-spacing:-.01em; overflow-wrap:anywhere; }
+  .review-slide figcaption { order:1; margin-top:auto; gap:12px; }
+  .review-slide[data-slot=center] .review-avatar { width:46px; height:46px; box-shadow:none; font-size:20px; font-weight:600; background:#00ffb20f; color:#00ffb2; border-color:#00ffb240; }
+  .review-author strong { font-size:15px; font-weight:600; color:#f5f5f5; overflow-wrap:anywhere; }
+  .review-author { gap:5px; }
+  .review-slide small { margin-top:16px; font-size:12px; }
+  .reviews-section .review-controls { margin-top:26px; gap:18px; }
+  .reviews-section .review-controls .icon-button { width:44px; height:44px; border:none; background:none; color:#f5f5f5; }
+  .reviews-section .review-controls svg { width:20px; height:20px; }
+  .reviews-section .review-controls .mono { font-size:12px; color:#a3a3a8; font-weight:500; }
+  .review-controls button:focus-visible { outline:2px solid #00ffb2; }
+  .reviews-section:has(.review-slide:only-child) .review-controls { display:none; }
+  .reviews-stage .review-slide.pocket-out { display:flex; z-index:4; position:absolute; pointer-events:none; height:auto; min-height:260px; }
+}
+
 @media(prefers-reduced-motion:reduce){.review-slide{transition:none!important;animation:none!important}}
 
 /* THE ECLIPSE — only while the compact header is in use. */
