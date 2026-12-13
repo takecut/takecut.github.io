@@ -58,7 +58,7 @@ async function main(){
  }
  assert.equal(pages.get('index.html').filter(n=>attr(n,'class')==='review-slide').length,reviews.items.length);
  const displayedNames=pages.get('index.html').filter(n=>n.tagName==='strong'&&attr(n.parentNode,'class')==='review-author').map(n=>n.childNodes.map(c=>c.value||'').join(''));
- assert.deepEqual(displayedNames,reviews.items.map(r=>r.name),'Full review author names preserved');
+ assert.deepEqual(displayedNames,reviews.items.map(r=>r.name.trim().split(' ')[0]),'First names in review order');
  const displayedQuotes=pages.get('index.html').filter(n=>n.tagName==='blockquote'&&attr(n.parentNode,'class')==='review-slide').map(n=>n.childNodes.map(c=>c.value||'').join(''));
  assert.deepEqual(displayedQuotes,reviews.items.map(r=>`“${r.quote}”`),'Review excerpts preserved verbatim');
  for(const [file,nodes]of pages){
