@@ -1043,9 +1043,9 @@ html:has(#projectViewer[open]) { overflow:hidden; }
 .timeline-stage { position:relative; isolation:isolate; }
 .timeline-stage::before { content:""; position:absolute; inset:0 38% 0 0; z-index:-1; background:radial-gradient(ellipse,currentColor,transparent); color:var(--ambient,transparent); opacity:.07; filter:blur(80px); transition:color .6s; }
 .timeline-stage article:not([hidden]) { position:relative; display:grid; grid-template-columns:minmax(0,62fr) minmax(0,38fr); gap:clamp(48px,5vw,72px); align-items:center; }
-.timeline-frame { aspect-ratio:16/9; border-radius:15px; overflow:hidden; background:#080809; width:100%; }
+.timeline-frame { position:relative; isolation:isolate; aspect-ratio:16/9; border-radius:15px; overflow:hidden; background:#080809; width:100%; }
 .timeline-frame img { display:block; margin:0; width:100%; height:100%; object-fit:contain; background:none; border-radius:0; pointer-events:none; }
-.timeline .frame-out { position:absolute; grid-column:1; grid-row:1; pointer-events:none; }
+.timeline .frame-out { position:absolute; inset:0; pointer-events:none; }
 .timeline-count { font:500 13px monospace; color:#00ffb2; letter-spacing:.08em; }
 .timeline-copy h3 { font-size:clamp(32px,3.5vw,54px); font-weight:650; letter-spacing:-.04em; line-height:1.1; margin:18px 0; }
 .timeline-copy p { font-size:clamp(16px,1.2vw,18px); line-height:1.7; color:#a3a3a8; margin:0; }
