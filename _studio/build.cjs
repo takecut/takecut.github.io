@@ -62,15 +62,21 @@ const selected=`<section id="work" class="selected-section shell section-space">
 const cutIds=site.cutRoomProjects;
 const cut=`<section class="cut-section section-space" id="cut-room"><div class="shell">${heading('Dentro do processo','CUT ROOM<span class="accent">.</span>','Fragmentos, experimentos e cortes.<br>Uma janela para o nosso universo.','03 / EXPERIMENTOS')}<div class="cut-grid">${cutIds.map((id,i)=>`<div class="cut-cell cut-${i}"><p class="mono">0${i+1} / ${['AI','COMMERCIAL','SOCIAL','FILM','MOTION'][i]}</p>${card(byId(id),{compact:true})}</div>`).join('')}</div><div class="cut-ruler" aria-hidden="true"><span>00:00:00:00</span><span>IN</span><span>OUT</span><span>TAKE / CUT</span></div></div></section>`;
 const caseSection=`<section class="cases-section shell section-space" id="cases">${heading('Quando o play vira resultado','Além do frame.','Projetos com resultado.<br>Não promessas de algoritmo.','04 / CASES')}<div class="case-grid">${[{id:'institucional-vertical',number:'522',text:'Apresentar a experiência de uma hospedagem.',process:'Narrativa visual, ritmo e edição para redes sociais.'},{id:'conteudo-social',number:'255',text:'Gerar atenção rápida para uma campanha.',process:'Gancho inicial, cortes, legendas e mensagem direta.'}].map(item=>`<article class="case-study"><div class="case-number">${item.number}<span>K+</span></div><p class="eyebrow">Visualizações</p>${card(byId(item.id),{compact:true})}<dl><div><dt>Objetivo</dt><dd>${item.text}</dd></div><div><dt>Take Cut</dt><dd>${item.process}</dd></div></dl></article>`).join('')}</div><p class="fine-print">Resultados de projetos já realizados. O desempenho varia conforme conteúdo, público e distribuição.</p></section>`;
+const timelineImages = {
+  'criativo-trafego-pago-3d':['estrategia','Planejamento visual de uma campanha de corrida'],
+  'youtube-narrativo':['roteiro','Roteirista trabalhando com desenhos das cenas'],
+  'hospedagem-tematica':['captacao','Câmera de cinema enquadrando uma atriz no set'],
+  'tratamento-audiovisual':['edicao','Editor montando uma sequência de vídeo'],
+  'video-emocional':['som','Microfone, fones e mesa de mixagem em estúdio'],
+  'ia-marca':['ia','Criação digital de uma baleia sobre a cidade']
+};
 const timeline = `<section id="services" class="timeline" aria-labelledby="timeline-title">
   <span id="how-it-works" class="anchor-alias"></span><span id="bastidores" class="anchor-alias"></span>
   <h2 id="timeline-title">A gente não<br>só corta vídeo.</h2>
   <div class="timeline-stage">${processItems.map(([title,text,id],i)=>{
-    const project=id==='hospedagem-tematica'
-      ? {thumbnail:site.hero.desktopPoster,thumbnailSmall:site.hero.desktopPoster,width:1920,height:1080,title:'retrato com iluminação verde'}
-      : byId(id==='criativo-trafego-pago-3d'?'anuncio-produto':id);
-    return `<article id="specialty-${i}" data-process-image="${project.thumbnail}">
-      <div class="timeline-frame"><img class="craft-mobile-image" src="${project.thumbnailSmall}" alt="Frame de ${e(project.title)}" loading="lazy" decoding="async" width="${project.width}" height="${project.height}"></div>
+    const [image,alt]=timelineImages[id];
+    return `<article id="specialty-${i}" data-process-image="/assets/timeline/${image}.webp">
+      <div class="timeline-frame"><img class="craft-mobile-image" src="/assets/timeline/${image}-mobile.webp" alt="${e(alt)}" loading="lazy" decoding="async" width="800" height="450"></div>
       <div class="timeline-copy"><span class="timeline-count">${String(i+1).padStart(2,'0')} / ${String(processItems.length).padStart(2,'0')}</span><h3>${title}</h3><p>${text}</p></div>
     </article>`;
   }).join('')}</div>
