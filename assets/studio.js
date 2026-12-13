@@ -29,7 +29,7 @@
   const viewer = $('#projectViewer');
   const menu = $('#mobileMenu');
   document.addEventListener('keydown', event => {
-    if (event.key === 'Tab') document.body.classList.add('keyboard-navigation');
+    if (['Tab','ArrowLeft','ArrowRight','Home','End'].includes(event.key)) document.body.classList.add('keyboard-navigation');
   });
   document.addEventListener('pointerdown', () => document.body.classList.remove('keyboard-navigation'), {passive:true});
   // Keep keyboard navigation in the open overlay, including browsers whose
@@ -601,6 +601,139 @@
   function stepProject(step) { const sequence = projectSequence(); const index = sequence.indexOf(currentProject); showProject(sequence[(index + step + sequence.length) % sequence.length]); }
   $('#previousProject')?.addEventListener('click', () => stepProject(-1));
   $('#nextProject')?.addEventListener('click', () => stepProject(1));
+  const timeline = $('.timeline');
+  if (timeline) {
+    const panels = $$('.timeline-stage article');
+    const tabs = $$('.timeline-track button');
+    const track = $('.timeline-track');
+    const stage = $('.timeline-stage');
+    const [back, forward] = $$('.timeline-arrows button');
+    const images = panels.map(panel => panel.querySelector('img'));
+    let active = 0, requested = 0, revision = 0, pointer;
+    const compact = matchMedia('(max-width:900px)');
+    function prepare(i) {
+      const img = images[i];
+      if (!img) return;
+      const data = panels[i].dataset;
+      img.sizes = compact.matches ? '100vw' : 'min(840px,55vw)';
+      const srcset = compact.matches ? '' : data.processDesktopSrcset;
+      if (srcset) img.srcset = srcset;
+      else img.removeAttribute('srcset');
+      img.src = compact.matches ? img.dataset.small : data.processImage;
+      img.loading = 'eager';
+    }
+    function position() {
+      const tab = tabs[active];
+      track.style.setProperty('--head', (tab.offsetLeft + tab.offsetWidth/2) + 'px');
+    }
+    function light(img) {
+      if (!img.naturalWidth) return;
+      const ctx = document.createElement('canvas').getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(img,0,0,1,1);
+      const [r,g,b] = ctx.getImageData(0,0,1,1).data;
+      stage.style.setProperty('--ambient','rgb('+r+' '+g+' '+b+')');
+    }
+    function display(i, animate) {
+      const previous = panels[active];
+      const frame = previous.querySelector('.timeline-frame');
+      const height = stage.offsetHeight;
+      stage.querySelector('.frame-out')?.remove();
+      stage.getAnimations?.({subtree:true}).forEach(fx=>{ if (fx.id==='frame-cut') fx.cancel(); });
+      active = i;
+      panels.forEach((panel,n)=>{
+        panel.hidden = n!==i;
+        tabs[n].tabIndex = n===i ? 0 : -1;
+        tabs[n].setAttribute('aria-selected',String(n===i));
+      });
+      back.disabled = i===0;
+      forward.disabled = i===tabs.length-1;
+      position();
+      light(images[i]);
+      if (!animate || paused || reduced.matches || !stage.animate) return;
+      const cut = (el,frames,duration,delay=0) => el.animate(frames,{id:'frame-cut',duration,delay,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
+      const old = frame.cloneNode(true);
+      old.classList.add('frame-out');
+      old.setAttribute('aria-hidden','true');
+      panels[i].append(old);
+      cut(old,[{opacity:1},{opacity:0}],460).onfinish=()=>old.remove();
+      if (compact.matches) cut(stage,[{height:height+'px'},{height:panels[i].offsetHeight+'px'}],300);
+      [...panels[i].querySelector('.timeline-copy').children].forEach((el,n)=>{
+        cut(el,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],300,n*35);
+      });
+    }
+    async function select(i) {
+      if (i<0 || i>=tabs.length) return;
+      requested=i;
+      const key=++revision;
+      if (i===active) return;
+      prepare(i);
+      const image = images[i];
+      try { await image.decode(); } catch {
+        if (key!==revision) return;
+        image.removeAttribute('srcset');
+        image.src=image.dataset.small;
+        try { await image.decode(); } catch { if (key===revision) requested=active; return; }
+      }
+      if (key===revision) display(i,true);
+    }
+    panels.forEach((panel,i)=>{
+      images[i].dataset.small=images[i].getAttribute('src');
+      panel.setAttribute('role','tabpanel');
+      panel.setAttribute('aria-labelledby',tabs[i].id);
+      tabs[i].setAttribute('aria-label',panel.querySelector('h3').textContent);
+      tabs[i].onclick=()=>select(i);
+      tabs[i].onkeydown=e=>{
+        const target={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[e.key];
+        if (typeof target!=='number') return;
+        e.preventDefault();
+        tabs[target].focus({preventScroll:true});
+        select(target);
+      };
+    });
+    back.onclick=()=>select(requested-1);
+    forward.onclick=()=>select(requested+1);
+    stage.addEventListener('pointerdown',e=>{
+      if (!compact.matches || !e.isPrimary || !e.target.closest('.timeline-frame')) return;
+      pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointercancel',()=>pointer=null);
+    stage.addEventListener('pointerup',e=>{
+      if (pointer?.id!==e.pointerId) return;
+      const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+      pointer=null;
+      if (Math.abs(dx)>stage.clientWidth*.22 && Math.abs(dx)>Math.abs(dy)*1.3) select(requested+(dx<0?1:-1));
+    });
+    track.hidden=false;
+    $('.timeline-arrows').hidden=false;
+    display(0,false);
+    images.forEach((img,i)=>img.onload=()=>{if (i===active) light(img);});
+    function refreshTimeline() {
+      ++revision;
+      requested=active;
+      prepare(active);
+      position();
+    }
+    compact.addEventListener('change',refreshTimeline);
+    if (window.ResizeObserver) new ResizeObserver(position).observe(track);
+    else addEventListener('resize',position);
+    if (window.IntersectionObserver) {
+      const entrance = new IntersectionObserver(entries=>{
+        if (!entries[0].isIntersecting) return;
+        entrance.disconnect();
+        prepare(active);
+        if (!paused && !reduced.matches && timeline.animate) {
+          [timeline.querySelector('h2'),stage,track].forEach((el,n)=>el.animate(
+            [{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],
+            {duration:520,delay:n*90,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}));
+        }
+      });
+      entrance.observe(timeline);
+    } else prepare(0);
+  }
+
+
   const craftItems = $$('.craft-item');
   const craftAnimations = new Map();
   function finishCraft(item, expanded) {
