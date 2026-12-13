@@ -42,7 +42,7 @@
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }));
-  const hero = $('#heroVideo');
+  let hero = $('#heroVideo');
   let activePreview = null;
   let activeFullVideo = null;
   let heroVisible = true;
@@ -51,6 +51,58 @@
   let returnFocus = null;
   const canAnimate = () => !paused && !document.hidden && !viewer?.open && !menu?.open && (!activeFullVideo || activeFullVideo.paused);
   const safePlay = video => { const result = video.play(); if (result) result.catch(() => {}); };
+  // Keep the first frame ready while the other element plays the mobile loop.
+  // The native loop stays enabled if a browser defers loading the standby video.
+  if (hero && mobile.matches) {
+    const original = hero;
+    let standby;
+    let pending = false;
+    function prepareLoop() {
+      if (standby || !mobile.matches || original.getAttribute('src') !== original.dataset.mobile) return;
+      standby = original.cloneNode(false);
+      standby.removeAttribute('id');
+      standby.removeAttribute('autoplay');
+      standby.muted = true;
+      standby.style.opacity = '0';
+      standby.setAttribute('aria-hidden','true');
+      original.after(standby);
+      standby.addEventListener('timeupdate', scheduleSwap);
+    }
+    function scheduleSwap(event) {
+      const current = event.target;
+      if (current !== hero || pending || current.paused || !standby || !Number.isFinite(current.duration) || current.duration - current.currentTime > .45) return;
+      pending = true;
+      function checkFrame() {
+        const remaining = current.duration - current.currentTime;
+        if (current !== hero || current.paused || remaining > .5 || !mobile.matches || !canAnimate() || !heroVisible || activePreview) {
+          pending = false;
+          return;
+        }
+        if (remaining > .055) {
+          requestAnimationFrame(checkFrame);
+          return;
+        }
+        if (standby.readyState < 3 || standby.seeking) { pending = false; return; }
+        const next = standby;
+        next.play().then(() => {
+          if (current.paused || current !== hero || !canAnimate() || !heroVisible || activePreview) {
+            next.pause();
+            next.currentTime = 0;
+            return;
+          }
+          hero = next;
+          standby = current;
+          next.style.opacity = '1';
+          current.style.opacity = '0';
+          current.pause();
+          current.currentTime = 0;
+        }).catch(() => {}).finally(() => { pending = false; });
+      }
+      checkFrame();
+    }
+    original.addEventListener('playing',prepareLoop,{once:true});
+    original.addEventListener('timeupdate',scheduleSwap);
+  }
   function stopPreview() {
     if (!activePreview) return;
     const video = activePreview.querySelector('video');
@@ -89,7 +141,7 @@
   document.addEventListener('visibilitychange', updateMotion);
   document.addEventListener('play', event => {
     const video = event.target;
-    if (!(video instanceof HTMLVideoElement) || video === hero || video.closest('[data-preview]')) return;
+    if (!(video instanceof HTMLVideoElement) || video.closest('.hero-film,[data-preview]')) return;
     if (activeFullVideo && activeFullVideo !== video) activeFullVideo.pause();
     activeFullVideo = video; stopPreview(); hero?.pause();
   }, true);
