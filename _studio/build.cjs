@@ -32,7 +32,7 @@ function page(file,body,{title,description,jsonld=[],active='',bodyClass='',imag
   if(!jsonld.length&&old)jsonld=old.jsonld;
   jsonld=require('./search.cjs').enrich(jsonld,{canonical,title,description,route,home,breadcrumbParent});
   const analytics=!file.startsWith('admin/')?`<script src="/assets/analytics.js?v=20261209"></script><script async src="https://www.googletagmanager.com/gtag/js?id=AW-17039172373"></script>`:'';
-  const assetVersion=home?'20261213-timeline':version;
+  const assetVersion=home?'20261213-timeline-wide':version;
   const html=`<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -66,7 +66,9 @@ const timeline = `<section id="services" class="timeline" aria-labelledby="timel
   <span id="how-it-works" class="anchor-alias"></span><span id="bastidores" class="anchor-alias"></span>
   <h2 id="timeline-title">A gente não<br>só corta vídeo.</h2>
   <div class="timeline-stage">${processItems.map(([title,text,id],i)=>{
-    const project=byId(id);
+    const project=id==='hospedagem-tematica'
+      ? {thumbnail:site.hero.desktopPoster,thumbnailSmall:site.hero.desktopPoster,width:1920,height:1080,title:'retrato com iluminação verde'}
+      : byId(id==='criativo-trafego-pago-3d'?'anuncio-produto':id);
     return `<article id="specialty-${i}" data-process-image="${project.thumbnail}">
       <div class="timeline-frame"><img class="craft-mobile-image" src="${project.thumbnailSmall}" alt="Frame de ${e(project.title)}" loading="lazy" decoding="async" width="${project.width}" height="${project.height}"></div>
       <div class="timeline-copy"><span class="timeline-count">${String(i+1).padStart(2,'0')} / ${String(processItems.length).padStart(2,'0')}</span><h3>${title}</h3><p>${text}</p></div>

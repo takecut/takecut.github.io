@@ -1073,9 +1073,20 @@ html:has(#projectViewer[open]) { overflow:hidden; }
   .timeline-track button::before { top:20px; height:3px; }
   .timeline-track button span { display:none; }
   .timeline-track i { top:10px; }
-  .timeline-arrows:not([hidden]) { display:flex; justify-content:center; gap:28px; }
-  .timeline-arrows button { display:grid; place-items:center; width:44px; height:44px; }
-  .timeline-arrows button:disabled { opacity:.32; }
-  .timeline-arrows svg { width:20px; height:20px; }
+  .timeline-arrows:not([hidden]) { display:flex; justify-content:center; gap:24px; margin-top:6px; }
+  .timeline-arrows button {
+    display:grid; place-items:center; width:52px; height:52px; border-radius:50%;
+    border:1px solid #00ffb259; background:#10231e; color:#60ffd0;
+    transition:background .2s,color .2s,transform .18s,box-shadow .2s;
+  }
+  .timeline-arrows button:disabled { color:#888e8c; border-color:#ffffff24; background:#151717; }
+  .timeline-arrows svg { width:24px; height:24px; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .timeline-arrows button:enabled:active { background:#00ffb2; color:#071710; box-shadow:0 0 0 5px #00ffb21f; }
+  @media(prefers-reduced-motion:no-preference) {
+    .timeline-arrows button:enabled:active { transform:scale(.91); }
+    .timeline-arrows svg { transition:transform .2s var(--ease); }
+    .timeline-arrows button:first-child:enabled:active svg { transform:translateX(-3px); }
+    .timeline-arrows button:last-child:enabled:active svg { transform:translateX(3px); }
+  }
 }
 @media(prefers-reduced-motion:reduce) { .timeline-track i,.timeline-track button::before,.timeline-stage::before { transition:none; } }
