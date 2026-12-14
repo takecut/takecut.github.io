@@ -816,9 +816,9 @@
   const ease = 'cubic-bezier(.22,1,.36,1)';
   let drag, pocketEvents, assembly, assembled = false;
   const effects = new Set();
-  function animatePocket(el, frames, duration, delay=0) {
+  function animatePocket(el, frames, duration, delay=0, easing=ease) {
     if (!el.animate || paused || reduced.matches) return;
-    const fx = el.animate(frames,{duration,delay,easing:ease,fill:'backwards'});
+    const fx = el.animate(frames,{duration,delay,easing,fill:'backwards'});
     effects.add(fx);
     fx.onfinish = fx.oncancel = () => effects.delete(fx);
     return fx;
@@ -845,6 +845,9 @@
     const outgoing = reviews[reviewIndex];
     const height = gravityStage.offsetHeight;
     const start = getComputedStyle(outgoing).transform;
+    // A swipe has already covered part of the exit. Continue from the finger's position.
+    const progress = drag ? Math.min(1,Math.abs(drag.distance || 0)/drag.width) : 0;
+    const exitTime = Math.round(390 - 210*progress);
     clearPocket();
     if (!paused && !reduced.matches && outgoing.animate) {
       const copy = outgoing.cloneNode(true);
@@ -855,30 +858,49 @@
       gravityStage.append(copy);
       const fx = animatePocket(copy,[
         {transform:start,opacity:1},
-        {transform:'translate3d('+(-step*108)+'%,14px,0) rotate('+(-step*3)+'deg) scale(.94)',opacity:0}
-      ],420);
+        {opacity:1,offset:.88},
+        {transform:'translate3d('+(-step*116)+'%,-10px,0) rotate('+(-step*7)+'deg) scale(.97)',opacity:0}
+      ],exitTime,0,'cubic-bezier(.32,.02,.26,1)');
       fx.addEventListener('finish',()=>copy.remove());
     }
-    reviewIndex = (reviewIndex + step + reviews.length) % reviews.length;
+    reviewIndex += step;
     renderReviews();
     syncPocket();
+    if (paused || reduced.matches || !outgoing.animate) return;
+
     const next = reviews[reviewIndex];
-    animatePocket(gravityStage,[{height:height+'px'},{height:next.offsetHeight+'px'}],310);
+    const lift = Math.round(exitTime*.28);
+    // Lift the next card from the first visible layer, keeping the deck behind it.
+    animatePocket(gravityStage,[{height:height+'px'},{height:next.offsetHeight+'px'}],410,
+      next.offsetHeight<height ? Math.round(exitTime*.58) : 0);
     animatePocket(next,[
-      {transform:'translate3d('+(step*12)+'%,-18px,-55px) scale(.91)',opacity:.35},
-      {transform:'translate3d(0,0,0) scale(1)',opacity:1}
-    ],530,50);
-    for (const [i,el] of [...next.querySelectorAll('blockquote,figcaption,small')].entries()) {
-      animatePocket(el,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],340,105+i*40);
+      {transform:'translate3d(0,-12px,-30px) scale(.95)',borderColor:'#ffffff12'},
+      {transform:'translate3d('+(step*4)+'px,3px,0) scale(1.005)',borderColor:'#00ffb25e',offset:.68},
+      {transform:'translate3d(0,0,0) scale(1)',borderColor:'#ffffff1a'}
+    ],510,lift,'cubic-bezier(.23,.72,.26,1)');
+    const quote = next.querySelector('blockquote');
+    animatePocket(quote,[
+      {transform:'translate3d('+(step*16)+'px,6px,0)',opacity:0},
+      {transform:'none',opacity:1}
+    ],390,lift);
+    for (const el of next.querySelectorAll('figcaption,small')) {
+      animatePocket(el,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],360,lift+82);
     }
+    animatePocket(next.querySelector('.review-avatar'),[
+      {transform:'scale(.78)'},{transform:'scale(1.07)',offset:.6},{transform:'scale(1)'}
+    ],350,lift+90,'ease-out');
     const arrow = gravityStage.parentElement.querySelector('[data-review-step="'+step+'"] svg');
     if (arrow) animatePocket(arrow,[
       {transform:'translateX(0)'},{transform:'translateX('+(step*5)+'px)',offset:.45},{transform:'translateX(0)'}
     ],430);
-    animatePocket($('#reviewPosition'),[{opacity:.25,transform:'translateY(6px)',color:'#00ffb2'},{opacity:1,transform:'none',color:'#a3a3a8'}],400);
+    animatePocket($('#reviewPosition'),[{opacity:.25,transform:'translateX('+(step*10)+'px)',color:'#00ffb2'},{opacity:1,transform:'none',color:'#a3a3a8'}],400);
     for (const card of reviews.filter(c=>c.dataset.slot.startsWith('right'))) {
+      const near = card.dataset.slot==='right-near';
       const pose = getComputedStyle(card);
-      animatePocket(card,[{transform:'translate3d(0,0,-72px) scale(.86)',opacity:0},{transform:pose.transform,opacity:pose.opacity}],420,120);
+      animatePocket(card,[
+        {transform:near?'translate3d(0,-24px,-60px) scale(.9)':'translate3d(0,-32px,-85px) scale(.86)',opacity:near ? .55 : 0},
+        {transform:pose.transform,opacity:pose.opacity}
+      ],460,lift+(near?0:60));
     }
   }
   function configurePocket() {
@@ -924,7 +946,11 @@
         if (Math.abs(x)<Math.abs(y)*1.25) { drag=null; return; }
         drag.horizontal=true;
       }
-      if (!paused && !reduced.matches) reviews[reviewIndex].style.transform='translateX('+x+'px) rotate('+Math.max(-3,Math.min(3,x/drag.width*6))+'deg)';
+      if (paused || reduced.matches) return;
+      const blocked = x>0 ? reviewIndex===0 : reviewIndex===reviews.length-1;
+      drag.distance = blocked ? x*.16 : x;
+      const tilt = Math.max(-6,Math.min(6,drag.distance/drag.width*7));
+      reviews[reviewIndex].style.transform='translate3d('+drag.distance+'px,0,0) rotate('+tilt+'deg)';
     });
     function end(e) {
       if (drag?.id !== e.pointerId) return;

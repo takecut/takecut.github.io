@@ -64,6 +64,22 @@
     });
     observer.observe(document.querySelector('.plans-conditions'));
   }
+  const mobile = matchMedia('(max-width:700px)');
+  if (mobile.matches && motionAllowed() && window.IntersectionObserver) {
+    const enter = new IntersectionObserver(entries=>{
+      let delay = 0;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        enter.unobserve(entry.target);
+        if (!mobile.matches || !motionAllowed()) continue;
+        entry.target.style.setProperty('--delay',delay+'ms');
+        entry.target.classList.add('condition-enter');
+        entry.target.addEventListener('animationend',()=>entry.target.classList.remove('condition-enter'),{once:true});
+        delay += 65;
+      }
+    },{rootMargin:'0px 0px -16px'});
+    document.querySelectorAll('.plans-conditions-heading,.plans-condition').forEach(el=>enter.observe(el));
+  }
   document.querySelectorAll('.plans-condition').forEach(details => {
     const summary = details.querySelector('summary');
     const answer = details.querySelector('.condition-answer');
@@ -82,7 +98,8 @@
         details.classList.add('is-expanded');
       } else {
         details.classList.remove('is-expanded');
-        timer = setTimeout(() => { if (!expanded) details.open = false; },motionAllowed()?(desktop.matches?390:260):0);
+        const closeDelay = mobile.matches ? 410 : desktop.matches ? 390 : 260;
+        timer = setTimeout(() => { if (!expanded) details.open = false; },motionAllowed()?closeDelay:0);
       }
     });
   });
