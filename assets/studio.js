@@ -56,26 +56,26 @@
   function startMobileFilm(video) {
     const Source = window.MediaSource || window.ManagedMediaSource;
     const mime = 'video/mp4; codecs="avc1.64042a"';
-    if (!Source?.isTypeSupported(mime)) {
-      video.src = video.dataset.mobile;
-      return;
-    }
-    const source = new Source();
-    const url = URL.createObjectURL(source);
+    const source = Source?.isTypeSupported(mime) ? new Source() : null;
+    const url = source && URL.createObjectURL(source);
     const controller = new AbortController();
     const {signal} = controller;
-    const chunks = [];
-    let buffer, complete = false, replay = false;
+    let buffer, film, replay = false;
+    video.autoplay = false;
+    video.loop = false;
+    video.style.opacity = '0';
+    video.addEventListener('playing',()=>video.style.removeProperty('opacity'),{once:true});
     function fallback() {
       if (signal.aborted) return;
       controller.abort();
-      URL.revokeObjectURL(url);
-      chunks.length = 0;
-      video.src = video.dataset.mobile;
+      if (url) URL.revokeObjectURL(url);
+      video.loop = true;
+      video.src = film ? URL.createObjectURL(new Blob([film],{type:'video/mp4'})) : video.dataset.mobile;
+      film = null;
       updateMotion();
     }
     function fill() {
-      if (signal.aborted || !complete || buffer.updating || source.readyState !== 'open') return;
+      if (signal.aborted || !film || buffer.updating || source.readyState !== 'open') return;
       try {
         const ranges = buffer.buffered;
         const now = video.currentTime;
@@ -85,37 +85,32 @@
         } else if (ranges.end(ranges.length-1) - now < 4) {
           if (replay) return fallback();
           replay = true;
-          buffer.appendBuffer(chunks[0]);
+          buffer.appendBuffer(film);
         } else replay = false;
       } catch { fallback(); }
     }
-    video.addEventListener('error',fallback,{signal});
-    source.addEventListener('sourceopen',async () => {
+    // Never expose a partially downloaded fragment as a playable loop.
+    async function loadFilm() {
       try {
+        const response = await fetch(video.dataset.mobile,{signal});
+        if (response.status !== 200) throw new Error('Incomplete mobile film');
+        film = await response.arrayBuffer();
+        if (!source) return fallback();
         buffer = source.addSourceBuffer(mime);
         buffer.mode = 'sequence';
         buffer.addEventListener('error',fallback,{signal});
-        const response = await fetch(video.dataset.mobile,{signal});
-        if (!response.ok) throw new Error('Mobile film unavailable');
-        const reader = response.body.getReader();
-        // Play while downloading; keep one copy to append on subsequent laps.
-        while (!signal.aborted) {
-          const {done,value} = await reader.read();
-          if (done) break;
-          chunks.push(value);
-          buffer.appendBuffer(value);
-          await new Promise(resolve => buffer.addEventListener('updateend',resolve,{once:true}));
-        }
-        if (signal.aborted) return;
-        const film = await new Blob(chunks).arrayBuffer();
-        chunks.length = 0;
-        chunks.push(film);
-        complete = true;
+        buffer.appendBuffer(film);
         buffer.addEventListener('updateend',fill,{signal});
         video.addEventListener('timeupdate',fill,{signal});
-        fill();
       } catch { fallback(); }
-    },{once:true,signal});
+    }
+    if (!source) {
+      video.dataset.loadingFilm = 'true';
+      loadFilm();
+      return;
+    }
+    video.addEventListener('error',fallback,{signal});
+    source.addEventListener('sourceopen',loadFilm,{once:true,signal});
     video.disableRemotePlayback = true;
     video.src = url;
   }
@@ -144,13 +139,14 @@
     if (!canAnimate()) stopPreview();
     if (hero) {
       if (canAnimate() && heroVisible && !activePreview) {
-        if (!hero.hasAttribute('src')) {
+        if (!hero.hasAttribute('src') && !hero.dataset.loadingFilm) {
           // Fetch the short loop fully once motion is allowed, not on reduced-motion/data-saving visits.
           hero.preload = 'auto';
           if (mobile.matches) startMobileFilm(hero);
           else hero.src = hero.dataset.desktop;
         }
-        hero.muted = true; safePlay(hero);
+        hero.muted = true;
+        if (hero.hasAttribute('src')) safePlay(hero);
       } else hero.pause();
     }
   }
@@ -800,7 +796,15 @@
   $('#searchInput')?.addEventListener('input', filterGear); $$('.gear-filters input').forEach(input => input.addEventListener('change', filterGear));
   const reviews = $$('.review-slide'); let reviewIndex = 0;
   function renderReviews() { if (!reviews.length) return; reviews.forEach((r,i) => { const delta = (i - reviewIndex + reviews.length) % reviews.length; const slot = ['center','right-near','right-far'][delta] || (delta===reviews.length-1?'left-near':delta===reviews.length-2?'left-far':'off'); r.dataset.slot=slot; const current=slot==='center'; r.toggleAttribute('inert',!current && slot==='off'); r.setAttribute('aria-hidden',slot==='off'?'true':'false'); r.querySelector('.review-promote').tabIndex=current||slot==='off'?-1:0; r.querySelector('small a').tabIndex=current?0:-1; }); $('#reviewPosition').textContent = `${String(reviewIndex+1).padStart(2,'0')} / ${String(reviews.length).padStart(2,'0')}`; }
-  function stepReview(step) { if (reviews.length<2) return; if (mobile.matches) return shiftPocket(step); reviewIndex = (reviewIndex + step + reviews.length) % reviews.length; renderReviews(); }
+  function stepReview(step) {
+    if (reviews.length<2) return;
+    if (mobile.matches) {
+      if (reviewIndex+step<0 || reviewIndex+step>=reviews.length) return;
+      return shiftPocket(step);
+    }
+    reviewIndex = (reviewIndex + step + reviews.length) % reviews.length;
+    renderReviews();
+  }
   $$('[data-review-step]').forEach(button => button.addEventListener('click', () => stepReview(Number(button.dataset.reviewStep))));
   $$('[data-review-select]').forEach(button => button.addEventListener('click', () => { reviewIndex=Number(button.dataset.reviewSelect); renderReviews(); }));
   renderReviews();
@@ -827,6 +831,8 @@
     drag = null;
   }
   function syncPocket() {
+    $('[data-review-step="-1"]').disabled = reviewIndex===0;
+    $('[data-review-step="1"]').disabled = reviewIndex===reviews.length-1;
     reviews.forEach((card,i) => {
       const active = i === reviewIndex;
       card.toggleAttribute('inert',!active);
@@ -881,6 +887,7 @@
     assembly?.disconnect();
     clearPocket();
     if (!mobile.matches) {
+      $$('[data-review-step]').forEach(button=>button.disabled=false);
       reviews.forEach((card,i)=>card.querySelector('.review-avatar').textContent=initials[i]);
       renderReviews();
       return;
@@ -922,8 +929,10 @@
     function end(e) {
       if (drag?.id !== e.pointerId) return;
       const dx=e.clientX-drag.x, distance=Math.abs(dx);
-      if (e.type==='pointerup' && drag.horizontal && (distance>=drag.width*.25 || (distance>32 && distance/(e.timeStamp-drag.time)>.55))) {
-        stepReview(dx>0?-1:1);
+      const step=dx>0?-1:1;
+      const withinBounds=reviewIndex+step>=0 && reviewIndex+step<reviews.length;
+      if (e.type==='pointerup' && drag.horizontal && withinBounds && (distance>=drag.width*.25 || (distance>32 && distance/(e.timeStamp-drag.time)>.55))) {
+        stepReview(step);
       } else {
         const card=reviews[reviewIndex];
         if (card.style.transform) animatePocket(card,[{transform:card.style.transform},{transform:'none'}],300);

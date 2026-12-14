@@ -23,7 +23,7 @@ function render() {
     <section class="plans-hero" aria-labelledby="plans-title">
       <p class="plans-kicker">${e(data.hero.eyebrow)}</p>
       <h1 id="plans-title"><span>Cada ideia tem seu tamanho.</span> <span class="plans-title-accent">Seu próximo vídeo tem um plano.</span></h1>
-      <div class="plans-hero-bottom"><p>${e(data.hero.description)}</p><a href="#plan-options" class="plans-explore">${e(data.hero.supporting_text)}${arrow}</a></div>
+      <div class="plans-hero-bottom"><p>${e(data.hero.description)}</p></div>
     </section>
     <section class="plans-options" id="plan-options" aria-label="Modalidades e planos">
       <div class="plans-tabs" aria-label="Modalidade do serviço">${data.selector.map((c,i)=>`<a id="plan-tab-${c.id}" href="#plan-panel-${c.id}" data-plan-tab="${c.id}" class="${i?'':'is-active'}"><span class="plans-tab-full">${e(c.label)}</span><span class="plans-tab-short">${e(c.short_label)}</span></a>`).join('')}</div>
@@ -38,7 +38,7 @@ function render() {
       <div class="plans-conditions-list">${data.conditions.map(item=>`<details class="plans-condition"><summary id="condition-${item.id}" aria-controls="condition-answer-${item.id}"><span><strong>${e(item.title)}</strong><span class="condition-summary">${e(item.summary)}</span></span><span class="condition-symbol" aria-hidden="true"></span></summary><div class="condition-answer" id="condition-answer-${item.id}" role="region" aria-labelledby="condition-${item.id}"><div><p>${e(item.content)}</p></div></div></details>`).join('')}</div>
     </section>
     <section class="plans-closing" id="contact"><h2>${e(data.closing.title)}</h2><p>${e(data.closing.subtitle)}</p><a class="pricing-button" data-request-cta="plans_closing" href="/solicitar-video/">${e(data.closing.button)}${arrow}</a></section>
-  </div><script src="/assets/plans.js?v=20261020-plans" defer></script>`;
+  </div><script src="/assets/plans.js?v=20261213-studio" defer></script>`;
 }
 function schemas() {
   return [{
