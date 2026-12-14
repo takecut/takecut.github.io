@@ -157,3 +157,50 @@
   .sector-contact .button { padding-inline:12px; }
   .sector-contact h2 { font-size:clamp(26px,7.6vw,38px); }
 }
+
+/* Keep the portrait preview and its caption on the same axis. */
+.sectors-page .sector-project .work-card.vertical {
+  max-width:clamp(276px,35svh,336px); border-radius:20px;
+}
+.sectors-page .sector-project .vertical .work-media {
+  width:100%; max-height:none; aspect-ratio:var(--ratio); border-radius:0;
+}
+.sectors-page .sector-project .vertical .work-media :is(img,video) { width:100%; height:100%; object-fit:cover; }
+.sectors-page .sector-project .vertical .work-caption { padding:18px 20px 22px; }
+.sectors-page .sector-project .vertical h3 { font-size:21px; line-height:1.18; }
+
+.sector-faq .sector-heading { align-self:start; margin:0; }
+.sector-faq h2 { font-size:clamp(32px,3.4vw,46px); line-height:1.1; letter-spacing:-.045em; }
+.sector-questions { display:grid; gap:12px; }
+.sector-questions details {
+  border:1px solid #ffffff1a; border-radius:16px; background:#191c1c;
+  transition:border-color .3s,background-color .32s;
+}
+.sector-questions summary { padding:22px 24px; font-size:18px; font-weight:500; line-height:1.35; }
+.sector-questions summary .plus {
+  width:32px; height:32px; background:#00ffb211; color:var(--color-accent);
+  border-radius:50%; transition:transform .36s var(--ease),background .3s;
+}
+.sector-questions .plus::before,.sector-questions .plus::after { inset:15px 9px auto; height:2px; border-radius:2px; }
+.sector-questions details[open] { background:#112620; border-color:#00ffb26b; }
+.sector-questions details[open] .plus { transform:rotate(180deg); background:var(--color-accent); color:#101212; }
+.sector-questions details > p { padding:0 24px 24px; color:#d5dedb; line-height:1.7; }
+@media(min-width:901px){
+ .sector-block.sector-faq {
+   gap:clamp(28px,5vw,76px); padding:clamp(32px,4vw,64px);
+   background:radial-gradient(ellipse at 0 0,#103027,transparent 48%),#101212;
+   border:1px solid #ffffff19; border-radius:26px;
+ }
+ .sector-faq .sector-heading { position:sticky; top:112px; padding-top:12px; }
+ .sector-questions details:hover { border-color:#00ffb254; }
+}
+@media(max-width:900px){
+ .sector-block.sector-faq { grid-template-columns:1fr; gap:24px; }
+ .sector-questions details { border-radius:20px; background-color:#141416; }
+ .sector-questions summary { padding:18px; font-size:16px; gap:12px; }
+ .sector-questions details > p { margin-inline:18px; padding:15px 0 18px; border-top:1px solid #00ffb227; }
+}
+@media(prefers-reduced-motion:no-preference){
+ .sectors-page:not(.motion-paused) .sector-questions details[open] > p { animation:faq-in .36s var(--ease); }
+ @keyframes faq-in { from { opacity:0; transform:translateY(-8px); } }
+}

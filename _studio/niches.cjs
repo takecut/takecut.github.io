@@ -16,7 +16,7 @@ const close=n=>`<section class="sector-contact" aria-labelledby="sector-contact-
 const tile=(n,i)=>`<a class="sector-tile" href="${url(n)}"><div class="sector-tile-top"><span class="mono">${String(i+1).padStart(2,'0')} / ${n.group==='segmento'?'SEGMENTO':'SERVIÇO'}</span>${C.arrow}</div><h3>${e(n.label)}</h3><p>${e(n.summary)}</p><span class="sector-tile-action">Conhecer possibilidades</span></a>`;
 function build(page,projects){
  const byId=id=>projects.find(p=>p.id===id);
- const options={active:'services',bodyClass:'sectors-page',stylesheet:'/assets/niches.css?v=20261213-studio'};
+ const options={active:'services',bodyClass:'sectors-page',stylesheet:'/assets/niches.css?v=20261214-cards'};
  const heroProject=byId('ia-marca');
  const hubTitle='Vídeos para seu negócio: nichos e serviços | Take Cut';
  const hubDescription='Encontre vídeos para lojas, restaurantes, clínicas e pousadas. Explore edição de Reels, vídeos com IA e criativos para tráfego pago da Take Cut.';

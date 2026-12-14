@@ -58,7 +58,7 @@ const normalize = value => value.replace(/\s+/g,' ').trim();
   }
   assert.doesNotMatch(html,/preliminares|nota editorial|Part 2|Parte 2|Teste de venda|Campanha essencial/);
   assert.doesNotMatch(html,/escolha a modalidade ideal para seu projeto/i);
-  assert.ok(html.includes('/assets/plans.css?v=20261213-mobile-motion'));
+  assert.ok(html.includes('/assets/plans.css?v=20261214-clean'));
   assert.ok(html.includes('/assets/plans.js?v=20261213-mobile-motion'));
   const files = execFileSync('git',['ls-files','*.html'],{cwd:root,encoding:'utf8'}).trim().split(/\r?\n/);
   for(const file of files.filter(f=>f!=='planos/index.html' && fs.existsSync(path.join(root,f)))) {
