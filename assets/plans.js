@@ -6,12 +6,26 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const motionAllowed = () => !reduced.matches && !document.body.classList.contains('motion-paused');
   const list = document.querySelector('.plans-tabs');
+  const desktop = matchMedia('(min-width:901px)');
+  const ease = 'cubic-bezier(.22,1,.36,1)';
+  function reveal(elements, direction, delay = 0) {
+    elements.forEach((el,i) => {
+      el.getAnimations().filter(a=>a.id==='plan-reveal').forEach(a=>a.cancel());
+      el.animate([
+        {opacity:0,transform:'translate('+direction*20+'px,14px)'},
+        {opacity:1,transform:'none'}
+      ],{id:'plan-reveal',duration:490,delay:delay+i*55,easing:ease,fill:'backwards'});
+    });
+  }
   list.setAttribute('role', 'tablist');
   const hashPanel = panels.findIndex(panel => '#'+panel.id === location.hash);
   let active = hashPanel >= 0 ? hashPanel : 0;
   function select(index, animate = true) {
+    if (animate && active===index) return;
+    const direction = Math.sign(index-active);
     const scrollPosition = window.scrollY;
     active = index;
+    list.style.setProperty('--tab',index);
     tabs.forEach((tab,i) => {
       tab.setAttribute('aria-selected', String(i === index));
       tab.tabIndex = i === index ? 0 : -1;
@@ -19,7 +33,11 @@
       panels[i].hidden = i !== index;
     });
     if (animate) window.scrollTo({top:scrollPosition,behavior:'instant'});
-    if (animate && motionAllowed()) {
+    if (desktop.matches && motionAllowed() && panels[index].animate) {
+      const cards = [...panels[index].querySelectorAll('.pricing-card')];
+      if (direction<0) cards.reverse();
+      reveal([panels[index].querySelector('.plans-category-heading'),...cards,panels[index].querySelector('.pricing-note')],direction,animate?0:280);
+    } else if (animate && motionAllowed()) {
       panels[index].animate([{opacity:0, transform:'translateY(8px)'},{opacity:1, transform:'translateY(0)'}], {duration:240,easing:'ease-out'});
     }
   }
@@ -38,6 +56,14 @@
   });
   select(active, false);
   document.body.classList.add('plans-enhanced');
+  if (desktop.matches && motionAllowed() && window.IntersectionObserver && list.animate) {
+    const observer = new IntersectionObserver(entries=>{
+      if (!entries[0].isIntersecting) return;
+      observer.disconnect();
+      if (desktop.matches && motionAllowed()) reveal([...document.querySelectorAll('.plans-conditions-heading,.plans-condition')],0);
+    });
+    observer.observe(document.querySelector('.plans-conditions'));
+  }
   document.querySelectorAll('.plans-condition').forEach(details => {
     const summary = details.querySelector('summary');
     const answer = details.querySelector('.condition-answer');
@@ -56,7 +82,7 @@
         details.classList.add('is-expanded');
       } else {
         details.classList.remove('is-expanded');
-        timer = setTimeout(() => { if (!expanded) details.open = false; },motionAllowed()?260:0);
+        timer = setTimeout(() => { if (!expanded) details.open = false; },motionAllowed()?(desktop.matches?390:260):0);
       }
     });
   });
