@@ -185,20 +185,20 @@
 .sector-questions details[open] { background:#112620; border-color:#00ffb26b; }
 .sector-questions details[open] .plus { transform:rotate(180deg); background:var(--color-accent); color:#101212; }
 .sector-questions details > p { padding:0 24px 24px; color:#d5dedb; line-height:1.7; }
+.sector-block.sector-faq {
+  gap:clamp(28px,5vw,76px); padding:clamp(32px,4vw,64px);
+  background:radial-gradient(ellipse at 0 0,#103027,transparent 48%),#101212;
+  border:1px solid #ffffff19; border-radius:26px;
+}
 @media(min-width:901px){
- .sector-block.sector-faq {
-   gap:clamp(28px,5vw,76px); padding:clamp(32px,4vw,64px);
-   background:radial-gradient(ellipse at 0 0,#103027,transparent 48%),#101212;
-   border:1px solid #ffffff19; border-radius:26px;
- }
  .sector-faq .sector-heading { position:sticky; top:112px; padding-top:12px; }
  .sector-questions details:hover { border-color:#00ffb254; }
 }
 @media(max-width:900px){
- .sector-block.sector-faq { grid-template-columns:1fr; gap:24px; }
- .sector-questions details { border-radius:20px; background-color:#141416; }
- .sector-questions summary { padding:18px; font-size:16px; gap:12px; }
- .sector-questions details > p { margin-inline:18px; padding:15px 0 18px; border-top:1px solid #00ffb227; }
+ .sector-block.sector-faq { grid-template-columns:minmax(0,1fr); gap:24px; padding:clamp(14px,4vw,32px); }
+ .sector-faq .sector-heading { padding:10px 4px 0; }
+ .sector-questions summary { padding:18px 14px; font-size:clamp(16px,4.3vw,18px); gap:12px; }
+ .sector-questions details > p { padding:0 14px 18px; }
 }
 @media(prefers-reduced-motion:no-preference){
  .sectors-page:not(.motion-paused) .sector-questions details[open] > p { animation:faq-in .36s var(--ease); }
