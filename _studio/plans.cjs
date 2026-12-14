@@ -17,6 +17,15 @@ function card(category, plan) {
     <a class="pricing-button" href="${e(inquiry(category,plan))}" target="_blank" rel="noopener" aria-label="${e(plan.cta+' — '+plan.name)}">${e(plan.cta)}${arrow}</a>
   </article>`;
 }
+function conditionIcon(id) {
+  const paths = {
+    payment:'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM2 10h20M6 15h4',
+    starting:'M4 10h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM4 10 3 6l16-3 1 4ZM7 9l2-4m4 3 2-4M11 13l4 2.5-4 2.5Z',
+    revisions:'M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5m5 6a9 9 0 0 1-15 5l-3-3m0 5v-5h5',
+    cancellation:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-12-3 6 6m0-6-6 6'
+  };
+  return paths[id] ? `<svg class="condition-icon" display="none" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id]}"/></svg>` : '';
+}
 function render() {
   const categories = Object.entries(data.categories);
   return `<div class="plans-wrap">
@@ -35,10 +44,10 @@ function render() {
     </section>
     <section class="plans-conditions" id="plan-faq" aria-labelledby="conditions-title">
       <div class="plans-conditions-heading"><h2 id="conditions-title">Como funciona sua contratação</h2><p>Tudo o que você precisa saber antes de começar.</p></div>
-      <div class="plans-conditions-list">${data.conditions.map(item=>`<details class="plans-condition"><summary id="condition-${item.id}" aria-controls="condition-answer-${item.id}"><span><strong>${e(item.title)}</strong><span class="condition-summary">${e(item.summary)}</span></span><span class="condition-symbol" aria-hidden="true"></span></summary><div class="condition-answer" id="condition-answer-${item.id}" role="region" aria-labelledby="condition-${item.id}"><div><p>${e(item.content)}</p></div></div></details>`).join('')}</div>
+      <div class="plans-conditions-list">${data.conditions.map(item=>`<details class="plans-condition"><summary id="condition-${item.id}" aria-controls="condition-answer-${item.id}"><span><strong>${conditionIcon(item.id)}${e(item.title)}</strong><span class="condition-summary">${e(item.summary)}</span></span><span class="condition-symbol" aria-hidden="true"></span></summary><div class="condition-answer" id="condition-answer-${item.id}" role="region" aria-labelledby="condition-${item.id}"><div><p>${e(item.content)}</p></div></div></details>`).join('')}</div>
     </section>
     <section class="plans-closing" id="contact"><h2>${e(data.closing.title)}</h2><p>${e(data.closing.subtitle)}</p><a class="pricing-button" data-request-cta="plans_closing" href="/solicitar-video/">${e(data.closing.button)}${arrow}</a></section>
-  </div><script src="/assets/plans.js?v=20261213-studio" defer></script>`;
+  </div><script src="/assets/plans.js?v=20261213-mobile-motion" defer></script>`;
 }
 function schemas() {
   return [{
