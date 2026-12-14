@@ -1190,3 +1190,43 @@ html:has(#projectViewer[open]) { overflow:hidden; }
   body:has(.custom-cursor.is-active) .work-media,body:has(.custom-cursor.is-active) .work-media * { cursor:none; }
   body:has(.custom-cursor.is-active) .work-link:hover .play-label { opacity:0; }
 }
+
+/* Desktop: share the section gap across both sides of a divider. */
+@media (min-width:901px) {
+  main {
+    --section-gap:clamp(96px,8vw,136px);
+    --section-half:calc(var(--section-gap) / 2);
+  }
+  main > .section-space { margin-block:var(--section-half); }
+  main > .hero + .selected-section { margin-top:var(--section-gap); }
+  main > .timeline,main > .cut-section,.about-page main > .about-story,
+  .about-page main > .about-values,.home-page main > .reviews-section.shell {
+    margin-block:0; padding-block:var(--section-half);
+  }
+  .home-page main > #cases {
+    margin-block:0; padding-block:var(--section-half);
+  }
+  .home-page main > .clients-section { margin-block:0; padding-block:var(--section-half); }
+  .home-page .client-logos { padding-block:0; }
+  main > .page-intro,main > .project-intro { padding-bottom:var(--section-gap); }
+  .about-page main > .page-intro { padding-bottom:var(--section-half); }
+  main > .portfolio-section { padding-block:0 var(--section-half); }
+  main > .portfolio-section > .collection-links:first-child { margin-top:0; }
+  main > .project-film + .section-space,main > .project-context + .section-space {
+    margin-top:var(--section-gap);
+  }
+  main > .final-cta,.home-page main > .reviews-section + .final-cta {
+    min-height:0; margin-top:0; padding-block:var(--section-half) var(--section-gap);
+  }
+  .plans-page main .plans-hero { padding-bottom:var(--section-gap); }
+  .plans-page main .plans-conditions,.plans-page main .plans-closing {
+    margin-top:var(--section-half); padding-block:var(--section-half);
+  }
+  .plans-page main .plans-closing { margin-top:0; }
+  .sectors-page main .sector-hub-intro { padding-bottom:0; }
+  .sectors-page main .sector-block,.sectors-page main .sector-contact {
+    margin-top:var(--section-half); padding-top:var(--section-half);
+  }
+  .sectors-page main .sector-faq { padding-bottom:var(--section-half); }
+  .sectors-page main .sector-faq + .sector-block { margin-top:0; }
+}
