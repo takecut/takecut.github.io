@@ -1170,3 +1170,23 @@ html:has(#projectViewer[open]) { overflow:hidden; }
 @media(prefers-reduced-motion:reduce){
   .work-link .play-label,.work-link .play-label span { transition:none; }
 }
+
+.home-page #work .selected-wide + .collection-links { margin-top:clamp(66px,7vw,108px); }
+.home-page .reviews-section.shell { margin-bottom:0; padding-bottom:clamp(32px,4vw,60px); }
+.home-page .reviews-section + .final-cta { margin-top:0; min-height:0; padding-top:clamp(36px,5vw,76px); }
+@media(min-width:901px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .custom-cursor {
+    width:84px; height:84px; margin:-9px; padding-top:15px;
+    background:radial-gradient(circle at 50% 0,#204c41ef,#071713f2 76%);
+    color:#f6fffc; border:1px solid #00ffb2; box-shadow:0 0 0 5px #00ffb21a,0 8px 26px #0006;
+    font:600 10px/1 system-ui,sans-serif; letter-spacing:.08em;
+    scale:.62; transition:opacity .15s,scale .32s var(--ease);
+  }
+  .custom-cursor::before {
+    content:""; position:absolute; top:21px; left:36px; width:14px; height:16px;
+    background:var(--color-accent); clip-path:polygon(0 0,100% 50%,0 100%);
+  }
+  .custom-cursor.is-active { scale:1; }
+  body:has(.custom-cursor.is-active) .work-media,body:has(.custom-cursor.is-active) .work-media * { cursor:none; }
+  body:has(.custom-cursor.is-active) .work-link:hover .play-label { opacity:0; }
+}
