@@ -1160,12 +1160,12 @@ html:has(#projectViewer[open]) { overflow:hidden; }
   .blender-depth .depth-atmosphere { background:radial-gradient(ellipse at 69% 44%,#5effcf38,transparent 48%); }
 }
 @media(min-width:901px) and (max-height:960px), (min-width:901px) and (max-width:1536px){
-  .selected-lead,.selected-wide { max-width:min(1040px,108svh,72vw); }
+  #work > .section-heading,.selected-lead,.selected-wide { max-width:min(1040px,108svh,72vw); }
   .vertical-reel-row { max-width:min(1040px,102svh,75vw); margin-block:8svh; }
   .portfolio-grid .work-media { max-height:42svh; }
   .project-film video { max-height:68svh; }
   .project-viewer { --cap:max(300px,min(68dvh,calc(100dvh - 176px))); }
-  #cut-room .cut-grid { max-width:145svh; margin:auto; }
+  #cut-room .section-heading,#cut-room .cut-grid { max-width:145svh; margin-inline:auto; }
 }
 @media(prefers-reduced-motion:reduce){
   .work-link .play-label,.work-link .play-label span { transition:none; }
@@ -1176,14 +1176,14 @@ html:has(#projectViewer[open]) { overflow:hidden; }
 .home-page .reviews-section + .final-cta { margin-top:0; min-height:0; padding-top:clamp(36px,5vw,76px); }
 @media(min-width:901px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .custom-cursor {
-    width:70px; height:70px; margin:-2px; padding-top:14px;
+    width:60px; height:60px; margin:3px; padding-top:12px;
     background:radial-gradient(circle at 50% 0,#204c41ef,#071713f2 76%);
     color:#f6fffc; border:1px solid #00ffb2; box-shadow:0 0 0 5px #00ffb21a,0 8px 26px #0006;
-    font:600 9px/1 system-ui,sans-serif; letter-spacing:.06em;
+    font:600 8px/1 system-ui,sans-serif; letter-spacing:.04em;
     scale:.62; transition:opacity .15s,scale .32s var(--ease);
   }
   .custom-cursor::before {
-    content:""; position:absolute; top:16px; left:29px; width:12px; height:14px;
+    content:""; position:absolute; top:14px; left:25px; width:10px; height:12px;
     background:var(--color-accent); clip-path:polygon(0 0,100% 50%,0 100%);
   }
   .custom-cursor.is-active { scale:1; }
@@ -1229,4 +1229,20 @@ html:has(#projectViewer[open]) { overflow:hidden; }
   }
   .sectors-page main .sector-faq { padding-bottom:var(--section-half); }
   .sectors-page main .sector-faq + .sector-block { margin-top:0; }
+}
+
+@media(min-width:901px) {
+  main { --heading-gap:clamp(72px,5.5vw,84px); }
+  main .section-heading { margin-bottom:var(--heading-gap); }
+  .selected-section > .section-heading { max-width:1040px; margin-inline:auto; }
+  #cases .section-heading { max-width:1280px; margin-inline:auto; margin-bottom:clamp(40px,5.5svh,56px); }
+  main .timeline h2 { margin-bottom:clamp(58px,4.5vw,72px); }
+  .reviews-section .reviews-heading { text-align:left; max-width:none; margin:0 0 44px; }
+  .reviews-section .reviews-heading h2 { max-width:740px; }
+  .about-page main .about-values .section-heading { margin-bottom:42px; }
+  .plans-page main .plans-category-heading { margin-bottom:44px; }
+  .sectors-page .sector-block:not(.sector-faq,.sector-approach) .sector-heading { margin-bottom:54px; }
+}
+@media(min-width:901px) and (max-width:960px) {
+  #cases .section-heading { max-width:540px; }
 }
