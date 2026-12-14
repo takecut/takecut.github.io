@@ -1194,7 +1194,7 @@ html:has(#projectViewer[open]) { overflow:hidden; }
   .home-page main > #cases {
     margin-block:0; padding-block:var(--section-half);
   }
-  .home-page main > .clients-section { margin-block:0; padding-block:var(--section-half); }
+  .home-page main > .clients-section { margin-block:0; padding-block:var(--section-half) var(--section-gap); }
   .home-page .client-logos { padding-block:0; }
   main > .page-intro,main > .project-intro { padding-bottom:var(--section-gap); }
   .about-page main > .page-intro { padding-bottom:var(--section-half); }
@@ -1223,7 +1223,10 @@ html:has(#projectViewer[open]) { overflow:hidden; }
   main { --heading-gap:clamp(72px,5.5vw,84px); }
   main .section-heading { margin-bottom:var(--heading-gap); }
   .selected-section > .section-heading { max-width:1040px; margin-inline:auto; }
-  #cases .section-heading { max-width:1280px; margin-inline:auto; margin-bottom:clamp(40px,5.5svh,56px); }
+  .home-page :is(#cases,.clients-section,.reviews-section) > :is(.section-heading,.reviews-heading) {
+    max-width:1280px; margin-inline:auto;
+  }
+  #cases .section-heading { margin-bottom:clamp(40px,5.5svh,56px); }
   main .timeline h2 { margin-bottom:clamp(58px,4.5vw,72px); }
   .reviews-section .reviews-heading { text-align:left; max-width:none; margin:0 0 44px; }
   .reviews-section .reviews-heading h2 { max-width:740px; }
@@ -1232,5 +1235,12 @@ html:has(#projectViewer[open]) { overflow:hidden; }
   .sectors-page .sector-block:not(.sector-faq,.sector-approach) .sector-heading { margin-bottom:54px; }
 }
 @media(min-width:901px) and (max-width:960px) {
-  #cases .section-heading { max-width:540px; }
+  .home-page :is(#cases,.clients-section,.reviews-section) > :is(.section-heading,.reviews-heading) { max-width:540px; }
+}
+@media(min-width:701px) and (max-width:900px) {
+  .home-page .reviews-heading { max-width:none; text-align:left; }
+}
+@media(max-width:700px) {
+  .home-page .clients-section + .reviews-section.shell { padding-top:88px; }
+  .home-page .reviews-section .reviews-heading { margin-inline:calc(var(--gutter) - clamp(20px,5.6vw,24px)); }
 }
