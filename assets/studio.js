@@ -1003,17 +1003,21 @@
  document.querySelectorAll('.blender-depth').forEach(card=>{
   let frame=0,x=0,y=0,tx=0,ty=0,scale=1,targetScale=1,active=false;
   const allowed=()=>media.matches&&!document.hidden&&!document.body.classList.contains('motion-paused');
-  function paint(){
-   x+=(tx-x)*.08;y+=(ty-y)*.08;scale+=(targetScale-scale)*.08;
-   card.style.setProperty('--depth-x',(x*16)+'px');card.style.setProperty('--depth-y',(y*12)+'px');
-   card.style.setProperty('--depth-bg-x',(-x*8)+'px');card.style.setProperty('--depth-bg-y',(-y*6)+'px');
+  let lastFrame=0;
+  function paint(time){
+   const dt=lastFrame ? Math.min(40,time-lastFrame) : 16;
+   lastFrame=time;
+   const blend=1-Math.exp(-dt/(active?105:165));
+   x+=(tx-x)*blend;y+=(ty-y)*blend;scale+=(targetScale-scale)*blend;
+   card.style.setProperty('--depth-x',(x*11)+'px');card.style.setProperty('--depth-y',(y*8)+'px');
+   card.style.setProperty('--depth-bg-x',(-x*5)+'px');card.style.setProperty('--depth-bg-y',(-y*4)+'px');
    card.style.setProperty('--depth-at-x',(x*10)+'px');card.style.setProperty('--depth-at-y',(y*8)+'px');
    card.style.setProperty('--depth-ry',(x*2)+'deg');card.style.setProperty('--depth-rx',(-y*1.5)+'deg');card.style.setProperty('--depth-scale',scale);
-   if(Math.abs(tx-x)+Math.abs(ty-y)+Math.abs(targetScale-scale)>.001)frame=requestAnimationFrame(paint);else{frame=0;if(!active)card.classList.remove('depth-active');}
+   if(Math.abs(tx-x)+Math.abs(ty-y)+Math.abs(targetScale-scale)>.001)frame=requestAnimationFrame(paint);else{frame=lastFrame=0;if(!active)card.classList.remove('depth-active');}
   }
   function run(){if(!frame)frame=requestAnimationFrame(paint);}
   function leave(){active=false;tx=ty=0;targetScale=1;run();}
-  function move(e){if(!allowed()||e.pointerType==='touch')return;const r=card.getBoundingClientRect();tx=Math.max(-1,Math.min(1,2*(e.clientX-r.left)/r.width-1));ty=Math.max(-1,Math.min(1,2*(e.clientY-r.top)/r.height-1));targetScale=1.02;active=true;card.classList.add('depth-active');run();}
+  function move(e){if(!allowed()||e.pointerType==='touch')return;const r=card.getBoundingClientRect();tx=Math.max(-1,Math.min(1,2*(e.clientX-r.left)/r.width-1));ty=Math.max(-1,Math.min(1,2*(e.clientY-r.top)/r.height-1));targetScale=1.014;active=true;card.classList.add('depth-active');run();}
   function setup(){card.removeEventListener('pointermove',move);card.removeEventListener('pointerleave',leave);cancelAnimationFrame(frame);frame=0;x=y=tx=ty=0;scale=targetScale=1;active=false;card.classList.remove('depth-active');['x','y','rx','ry','scale','bg-x','bg-y','at-x','at-y'].forEach(v=>card.style.removeProperty('--depth-'+v));if(allowed()){card.addEventListener('pointermove',move);card.addEventListener('pointerleave',leave);}}
   media.addEventListener('change',setup);new MutationObserver(setup).observe(document.body,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',setup);setup();
  });
