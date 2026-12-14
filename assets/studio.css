@@ -1147,16 +1147,7 @@ html:has(#projectViewer[open]) { overflow:hidden; }
   #cut-room .cut-grid .cut-4 { grid-column:span 4; }
   #cut-room .work-media { height:clamp(240px,min(28vw,42svh),410px); border-radius:16px; }
   #cut-room .work-media :is(img,video) { object-fit:cover; }
-  .work-link .play-label {
-    display:flex; width:42px; height:42px; padding:0 12px; gap:9px; overflow:hidden;
-    border:1px solid #ffffff48; background:#080e0de0; box-shadow:0 4px 18px #0004;
-    transition:width .36s var(--ease),background .3s,transform .36s var(--ease);
-  }
-  .work-link .play-label span { display:block; opacity:0; transition:opacity .2s; font-size:12px; }
-  .work-link:is(:hover,:focus-visible) .play-label { width:108px; transform:translateY(-3px); color:#061612; background:var(--color-accent); }
-  .work-link:is(:hover,:focus-visible) .play-label span { opacity:1; }
-  .work-link:is(:hover,:focus-visible) .play-label svg { fill:currentColor; }
-  #cases .play-label { left:8px; bottom:8px; max-width:calc(100% - 16px); }
+  .work-media .play-label { display:none; }
   .blender-depth .depth-atmosphere { background:radial-gradient(ellipse at 69% 44%,#5effcf38,transparent 48%); }
 }
 @media(min-width:901px) and (max-height:960px), (min-width:901px) and (max-width:1536px){
@@ -1167,9 +1158,7 @@ html:has(#projectViewer[open]) { overflow:hidden; }
   .project-viewer { --cap:max(300px,min(68dvh,calc(100dvh - 176px))); }
   #cut-room .section-heading,#cut-room .cut-grid { max-width:145svh; margin-inline:auto; }
 }
-@media(prefers-reduced-motion:reduce){
-  .work-link .play-label,.work-link .play-label span { transition:none; }
-}
+
 
 .home-page #work .selected-wide + .collection-links { margin-top:clamp(66px,7vw,108px); }
 .home-page .reviews-section.shell { margin-bottom:0; padding-bottom:clamp(32px,4vw,60px); }
@@ -1188,7 +1177,6 @@ html:has(#projectViewer[open]) { overflow:hidden; }
   }
   .custom-cursor.is-active { scale:1; }
   body:has(.custom-cursor.is-active) .work-media,body:has(.custom-cursor.is-active) .work-media * { cursor:none; }
-  body:has(.custom-cursor.is-active) .work-link:hover .play-label { opacity:0; }
 }
 
 /* Desktop: share the section gap across both sides of a divider. */
