@@ -490,7 +490,7 @@
     "width": 1080,
     "height": 1920,
     "duration": 42.048,
-    "featured": true,
+    "featured": false,
     "description": "Vídeo 100% gerado com inteligência artificial, criado apenas com um prompt. Uma apresentadora virtual conduz a narrativa por diferentes cenários cinematográficos, explorando as possibilidades da IA para dar voz e presença a uma marca.",
     "shortTitle": "Um prompt. Uma apresentadora. Várias possibilidades.",
     "techniques": [
@@ -743,8 +743,14 @@
     "slug": "chaveiro-take-cut",
     "year": "",
     "client": "",
-    "category": ["Produto", "Publicidade"],
-    "objective": ["vender", "atencao"],
+    "category": [
+      "Produto",
+      "Publicidade"
+    ],
+    "objective": [
+      "vender",
+      "atencao"
+    ],
     "format": "comerciais",
     "thumbnail": "/assets/posters/chaveiro-take-cut-960.webp",
     "thumbnailSmall": "/assets/posters/chaveiro-take-cut-480.webp",
@@ -757,7 +763,110 @@
     "featured": false,
     "description": "Uma apresentação do chaveiro Take Cut que combina uma personagem, demonstração de uso e detalhes do produto. Enquadramentos próximos e uma identidade visual marcante colocam a personalidade da marca no centro da narrativa.",
     "shortTitle": "A identidade da marca em cada detalhe.",
-    "techniques": ["Apresentação de produto", "Narrativa visual", "Composição"],
+    "techniques": [
+      "Apresentação de produto",
+      "Narrativa visual",
+      "Composição"
+    ],
     "order": 23
+  },
+  {
+    "id": "o-custo-de-ser-ignorado",
+    "title": "O custo de ser ignorado",
+    "slug": "o-custo-de-ser-ignorado",
+    "year": "",
+    "client": "Take Cut",
+    "category": [
+      "Motion graphics com IA",
+      "IA"
+    ],
+    "objective": [
+      "vender",
+      "atencao"
+    ],
+    "format": "ia",
+    "thumbnail": "/assets/posters/o-custo-de-ser-ignorado.png",
+    "thumbnailSmall": "/assets/posters/o-custo-de-ser-ignorado.png",
+    "previewVideo": "/assets/previews/o-custo-de-ser-ignorado.mp4",
+    "fullVideo": "/assets/videos/o-custo-de-ser-ignorado.mp4",
+    "orientation": "vertical",
+    "width": 1080,
+    "height": 1920,
+    "duration": 34.6,
+    "featured": true,
+    "description": "Um símbolo de play tenta se destacar entre dezenas de outros ícones. A animação mostra como uma marca pode perder oportunidades quando sua mensagem passa despercebida.",
+    "shortTitle": "O custo de ser ignorado",
+    "techniques": [
+      "Motion graphics",
+      "IA generativa",
+      "Animação de ícones"
+    ],
+    "order": 24
+  },
+  {
+    "id": "o-invisivel-da-edicao",
+    "title": "O invisível da edição",
+    "slug": "o-invisivel-da-edicao",
+    "year": "",
+    "client": "Take Cut",
+    "category": [
+      "Motion graphics com IA",
+      "IA"
+    ],
+    "objective": [
+      "explicar",
+      "atencao"
+    ],
+    "format": "ia",
+    "thumbnail": "/assets/posters/o-invisivel-da-edicao.png",
+    "thumbnailSmall": "/assets/posters/o-invisivel-da-edicao.png",
+    "previewVideo": "/assets/previews/o-invisivel-da-edicao.mp4",
+    "fullVideo": "/assets/videos/o-invisivel-da-edicao.mp4",
+    "orientation": "vertical",
+    "width": 1080,
+    "height": 1920,
+    "duration": 31.3,
+    "featured": false,
+    "description": "Um corte divide a tela. Pequenas formas se juntam e entram em ritmo. O filme dá forma ao trabalho de edição e mostra como o som e o tempo de cada corte mudam a percepção de uma cena.",
+    "shortTitle": "O invisível da edição",
+    "techniques": [
+      "Motion graphics",
+      "IA generativa",
+      "Sincronização audiovisual"
+    ],
+    "order": 25
+  },
+  {
+    "id": "a-disputa-por-atencao",
+    "title": "A disputa por atenção",
+    "slug": "a-disputa-por-atencao",
+    "year": "",
+    "client": "Take Cut",
+    "category": [
+      "Motion graphics com IA",
+      "IA"
+    ],
+    "objective": [
+      "impressionar",
+      "atencao"
+    ],
+    "format": "ia",
+    "thumbnail": "/assets/posters/a-disputa-por-atencao.png",
+    "thumbnailSmall": "/assets/posters/a-disputa-por-atencao.png",
+    "previewVideo": "/assets/previews/a-disputa-por-atencao.mp4",
+    "fullVideo": "/assets/videos/a-disputa-por-atencao.mp4",
+    "orientation": "vertical",
+    "width": 1080,
+    "height": 1920,
+    "duration": 30.6,
+    "featured": false,
+    "description": "Uma contagem de segundos marca o ritmo enquanto palavras e formas em movimento disputam o olhar. A pergunta é direta. O que faz alguém parar para assistir à sua marca?",
+    "shortTitle": "A disputa por atenção",
+    "techniques": [
+      "Motion graphics",
+      "IA generativa",
+      "Tipografia cinética"
+    ],
+    "order": 26
   }
 ]
