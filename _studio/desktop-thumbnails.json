@@ -936,6 +936,96 @@
       "variants": [],
       "result": "source-limited",
       "limitation": "Only existing WebP stills are available. No installed faithful super-resolution model. No enlargement or replacement frame was created."
+    },
+    {
+      "id": "o-custo-de-ser-ignorado",
+      "title": "O custo de ser ignorado",
+      "current": {
+        "path": "/assets/posters/o-custo-de-ser-ignorado.png",
+        "width": 1080,
+        "height": 1920,
+        "format": "png",
+        "bytes": 2194596,
+        "sha256": "575a4f57849b571d80ded3d0e6298caf5afec185b89080b85115f3c66a4b99d3"
+      },
+      "small": {
+        "path": "/assets/posters/o-custo-de-ser-ignorado.png",
+        "width": 1080,
+        "height": 1920,
+        "format": "png",
+        "bytes": 2194596,
+        "sha256": "575a4f57849b571d80ded3d0e6298caf5afec185b89080b85115f3c66a4b99d3"
+      },
+      "original": {
+        "path": "/assets/posters/o-custo-de-ser-ignorado.png",
+        "width": 1080,
+        "height": 1920,
+        "format": "png",
+        "bytes": 2194596,
+        "sha256": "575a4f57849b571d80ded3d0e6298caf5afec185b89080b85115f3c66a4b99d3"
+      },
+      "variants": [],
+      "result": "original-upload"
+    },
+    {
+      "id": "o-invisivel-da-edicao",
+      "title": "O invisível da edição",
+      "current": {
+        "path": "/assets/posters/o-invisivel-da-edicao.png",
+        "width": 1080,
+        "height": 1920,
+        "format": "png",
+        "bytes": 1929382,
+        "sha256": "9f1892f3f52d529ba591a67cc4bcf372be13d2e1007f51af3032b084ac08d04e"
+      },
+      "small": {
+        "path": "/assets/posters/o-invisivel-da-edicao.png",
+        "width": 1080,
+        "height": 1920,
+        "format": "png",
+        "bytes": 1929382,
+        "sha256": "9f1892f3f52d529ba591a67cc4bcf372be13d2e1007f51af3032b084ac08d04e"
+      },
+      "original": {
+        "path": "/assets/posters/o-invisivel-da-edicao.png",
+        "width": 1080,
+        "height": 1920,
+        "format": "png",
+        "bytes": 1929382,
+        "sha256": "9f1892f3f52d529ba591a67cc4bcf372be13d2e1007f51af3032b084ac08d04e"
+      },
+      "variants": [],
+      "result": "original-upload"
+    },
+    {
+      "id": "a-disputa-por-atencao",
+      "title": "A disputa por atenção",
+      "current": {
+        "path": "/assets/posters/a-disputa-por-atencao.png",
+        "width": 1080,
+        "height": 1920,
+        "format": "png",
+        "bytes": 2206778,
+        "sha256": "7aab06fe3a637c40b17048c9de113f2b1052c55f0618aa3a1633495a131eec23"
+      },
+      "small": {
+        "path": "/assets/posters/a-disputa-por-atencao.png",
+        "width": 1080,
+        "height": 1920,
+        "format": "png",
+        "bytes": 2206778,
+        "sha256": "7aab06fe3a637c40b17048c9de113f2b1052c55f0618aa3a1633495a131eec23"
+      },
+      "original": {
+        "path": "/assets/posters/a-disputa-por-atencao.png",
+        "width": 1080,
+        "height": 1920,
+        "format": "png",
+        "bytes": 2206778,
+        "sha256": "7aab06fe3a637c40b17048c9de113f2b1052c55f0618aa3a1633495a131eec23"
+      },
+      "variants": [],
+      "result": "original-upload"
     }
   ]
 }

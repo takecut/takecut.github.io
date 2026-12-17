@@ -16,9 +16,10 @@ for (const label of ['Navegação principal','Navegação mobile']) {
 assert.ok(projects.some(p=>p.id==='cinematografico-ia'),'Keep original film in portfolio');
 assert.equal(projects.find(p=>p.id==='apresentadora-virtual-ia').previewVideo,'/assets/previews/apresentadora-virtual-ia.mp4');
 assert.equal(projects.find(p=>p.id==='apresentadora-virtual-ia').fullVideo,'/assets/videos/apresentadora-virtual-ia.mp4');
+assert.equal(require('./site.json').featuredProjects[1],'o-custo-de-ser-ignorado');
 const insideCutRoom=n=>{for(let p=n.parentNode;p;p=p.parentNode)if(attr(p,'id')==='cut-room')return true;return false;};
 assert.deepEqual(home.filter(n=>attr(n,'data-project-card')&&insideCutRoom(n)).map(n=>attr(n,'data-project-card')),[
-  'chaveiro-take-cut','anuncio-produto','possibilidades-com-ia','video-emocional','conversa-3d','visualizer-3d'
+  'apresentadora-virtual-ia','anuncio-produto','possibilidades-com-ia','video-emocional','conversa-3d','visualizer-3d'
 ]);
 assert.ok(home.some(n=>attr(n,'data-project-card')==='conteudo-social'&&!insideCutRoom(n)),'Keep social content in other home sections');
 const overrides=home.filter(n=>attr(n,'data-media-project')).map(n=>({dataset:{project:attr(n,'data-project'),mediaProject:attr(n,'data-media-project')}}));
