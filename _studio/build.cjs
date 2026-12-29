@@ -32,7 +32,7 @@ function page(file,body,{title,description,jsonld=[],active='',bodyClass='',imag
   if(!jsonld.length&&old)jsonld=old.jsonld;
   jsonld=require('./search.cjs').enrich(jsonld,{canonical,title,description,route,home,breadcrumbParent});
   const analytics=!file.startsWith('admin/')?`<script src="/assets/analytics.js?v=20261209"></script><script async src="https://www.googletagmanager.com/gtag/js?id=AW-17039172373"></script>`:'';
-  const assetVersion=home || bodyClass==='about-page' || bodyClass==='portfolio-page' || bodyClass==='sectors-page' || active==='work' ? '20261214-cursor' : version;
+  const assetVersion=home || bodyClass==='about-page' ? 'timeline-lite-1' : bodyClass==='portfolio-page' || bodyClass==='sectors-page' || active==='work' ? '20261214-cursor' : version;
   const html=`<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -40,7 +40,7 @@ function page(file,body,{title,description,jsonld=[],active='',bodyClass='',imag
 <link rel="canonical" href="${e(canonical)}"><link rel="icon" href="/favicon-takecut.png"><link rel="apple-touch-icon" href="/favicon-takecut.png">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Take Cut"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:image" content="https://www.takecut.com.br${image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="https://www.takecut.com.br${image}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/studio.css?v=${home ? '20261214-brands' : active || bodyClass==='gear-page' ? '20261214-watch-cursor' : assetVersion}">${home?`<link rel="preload" as="image" href="${site.hero.desktopPoster}" media="(min-width: 701px)"><link rel="preload" as="image" href="${site.hero.mobilePoster}" media="(max-width: 700px)">`:''}
+<link rel="stylesheet" href="/assets/studio.css?v=${home || bodyClass==='about-page' ? assetVersion : active || bodyClass==='gear-page' ? '20261214-watch-cursor' : assetVersion}">${home?`<link rel="preload" as="image" href="${site.hero.desktopPoster}" media="(min-width: 701px)"><link rel="preload" as="image" href="${site.hero.mobilePoster}" media="(max-width: 700px)">`:''}
 ${stylesheet?`<link rel="stylesheet" href="${e(stylesheet)}">`:''}${jsonld.map(data=>`<script type="application/ld+json">${JSON.stringify(data).replaceAll('<','\\u003c')}</script>`).join('\n')}${analytics}</head>
 <body class="${bodyClass}">${C.atmosphere()}${C.header(active)}<main id="main">${body}</main>${C.footer()}${C.viewer()}<script src="/assets/mobile-copy.js?v=${version}" defer></script><script src="/assets/studio.js?v=${assetVersion}" defer></script><script src="/cookie-consent.js?v=${version}" defer></script></body></html>\n`;
   fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),require('./project-transmission/pages.cjs').integrate(html,file));
