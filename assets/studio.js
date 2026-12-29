@@ -623,7 +623,7 @@
       track.style.setProperty('--head', (tab.offsetLeft + tab.offsetWidth/2) + 'px');
     }
     function light(img) {
-      if (!img.naturalWidth) return;
+      if (mobile.matches || !img.naturalWidth) return;
       const ctx = document.createElement('canvas').getContext('2d');
       if (!ctx) return;
       ctx.drawImage(img,0,0,1,1);
@@ -633,7 +633,7 @@
     function display(i, animate) {
       const direction = i > active ? 1 : -1;
       const previous = images[active];
-      const height = stage.offsetHeight;
+      const height = mobile.matches ? 0 : stage.offsetHeight;
       stage.querySelector('.frame-out')?.remove();
       stage.getAnimations?.({subtree:true}).forEach(fx=>{ if (fx.id==='frame-cut') fx.cancel(); });
       active = i;
@@ -648,6 +648,11 @@
       light(images[i]);
       if (!animate || paused || reduced.matches || !stage.animate) return;
       const cut = (el,frames,duration,delay=0) => el.animate(frames,{id:'frame-cut',duration,delay,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
+      if (mobile.matches) {
+        cut(images[i],[{opacity:.55,transform:'translate3d('+(direction*10)+'px,0,0)'},{opacity:1,transform:'none'}],230);
+        cut(panels[i].querySelector('.timeline-copy'),[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],240);
+        return;
+      }
       // Both shots share the same rounded viewport. Reveal from the direction
       // of travel, keeping the incoming frame opaque behind the outgoing one.
       const old = previous.cloneNode(false);
@@ -677,8 +682,12 @@
       requested=i;
       const key=++revision;
       if (i===active) return;
-      prepare(i);
       const image = images[i];
+      if (mobile.matches && image.complete && image.naturalWidth && image.currentSrc.endsWith(image.dataset.small)) {
+        display(i,true);
+        return;
+      }
+      prepare(i);
       try { await image.decode(); } catch {
         if (key!==revision) return;
         image.removeAttribute('srcset');
@@ -718,6 +727,24 @@
     track.hidden=false;
     $('.timeline-arrows').hidden=false;
     display(0,false);
+    stage.classList.add('timeline-ready');
+    function warmMobile() {
+      if (!mobile.matches || connection?.saveData) return;
+      images.forEach((img,i)=>{
+        if (i===active) return;
+        img.fetchPriority='low';
+        prepare(i);
+        img.decode().catch(()=>{});
+      });
+    }
+    if (window.IntersectionObserver) {
+      const preload = new IntersectionObserver(entries=>{
+        if (!entries[0].isIntersecting) return;
+        preload.disconnect();
+        warmMobile();
+      },{rootMargin:'480px 0px'});
+      preload.observe(timeline);
+    }
     images.forEach((img,i)=>img.onload=()=>{if (i===active) light(img);});
     function refreshTimeline() {
       ++revision;
